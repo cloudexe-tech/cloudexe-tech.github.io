@@ -203,7 +203,30 @@
     .home-page {
       min-height: calc(100vh - var(--nav-h));
       display: grid;
-      grid-template-rows: 1fr auto;
+      grid-template-rows: auto 1fr auto;
+    }
+    /* ── Running banner (home) ── */
+    .ticker {
+      overflow: hidden;
+      background: var(--orange-l);
+      border-bottom: 1px solid var(--orange-b);
+      color: var(--ink);
+      font-size: 14px; font-weight: 500;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-flex;
+      animation: ticker-scroll 35s linear infinite;
+    }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    .ticker-item { padding: 9px 48px; }
+    .ticker-item b { color: var(--orange); font-weight: 700; }
+    @keyframes ticker-scroll {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track { animation: none; }
     }
     .home-page .main {
       display: grid;
@@ -245,6 +268,13 @@
       font-size: clamp(15px, 1.26vw, 18.5px); color: var(--mid);
       line-height: 1.65; max-width: 520px; margin-bottom: 32px;
       animation: fadeUp .8s .1s ease both;
+    }
+    .hero-sub:has(+ .hero-sub) { margin-bottom: 4px; }
+    .hero-sub { position: relative; padding-left: 1.6em; }
+    .hero-sub::before {
+      content: "\2713";
+      position: absolute; left: 0; top: 0;
+      color: #16A34A; font-weight: 800;
     }
     .hero-sub em { font-style: italic; color: var(--ink); font-weight: 500; }
     .hero-btn {
@@ -559,6 +589,14 @@
 
   <!-- Page: Home -->
   <div class="page home-page" id="solution">
+    <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time">
+      <div class="ticker-track" aria-hidden="true">
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
+      </div>
+    </div>
     <div class="main">
 
       <!-- Left: Hero -->
@@ -568,7 +606,9 @@
         <h1>We provide GPUs inside your cloud environment</h1>
 
         <p class="hero-sub">We <b>have</b> GPUs - Blackwells, Hoppers, AMD Instinct.</p>
-        <p class="hero-sub">The GPUs connect to your <b>existing</b> infrastructure.</p>
+        <p class="hero-sub">The GPUs connect to your <b>existing</b> infrastructure in AWS/GCP.</p>
+        <p class="hero-sub">We offer <b>buyback</b> of underutilized GPUs.</p>
+        <p class="hero-sub">Our GPUs are secured by <b>Confidential Computing</b> hardware encryption.</p>
 
         <div class="hero-btns">
           <a href="mailto:hello@cloudexe.tech?subject=Let%27s%20Talk" class="hero-btn">Get in touch</a>
@@ -853,19 +893,19 @@
           <div class="pricing-rows">
             <div class="pricing-row">
               <div><div class="gpu-name">H100</div><div class="gpu-spec">80 GB HBM3</div></div>
-              <div class="price-val"><span class="price-from">from</span> $4.00<span class="price-unit">/GPU-hr</span></div>
+              <div class="price-val"><span class="price-from">from</span> $3.05<span class="price-unit">/GPU-hr</span></div>
             </div>
             <div class="pricing-row">
               <div><div class="gpu-name">H200</div><div class="gpu-spec">141 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $5.00<span class="price-unit">/GPU-hr</span></div>
+              <div class="price-val"><span class="price-from">from</span> $3.50<span class="price-unit">/GPU-hr</span></div>
             </div>
             <div class="pricing-row">
               <div><div class="gpu-name">B200</div><div class="gpu-spec">192 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $7.50<span class="price-unit">/GPU-hr</span></div>
+              <div class="price-val"><span class="price-from">from</span> $5.00<span class="price-unit">/GPU-hr</span></div>
             </div>
             <div class="pricing-row">
               <div><div class="gpu-name">B300</div><div class="gpu-spec">288 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $8.00<span class="price-unit">/GPU-hr</span></div>
+              <div class="price-val"><span class="price-from">from</span> $6.00<span class="price-unit">/GPU-hr</span></div>
             </div>
           </div>
         </div>
