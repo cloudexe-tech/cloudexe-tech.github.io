@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can&#x27;t get H100s on Google Cloud? Add GPUs to GKE, no migration | Cloudexe</title>
+<meta name="description" content="Google Cloud GPU quota denied or A3/A4 capacity unavailable? Cloudexe attaches H100, H200, B200 and B300 GPUs to your existing GKE pods. Your app, Cloud Storage data and IAM stay in Google Cloud.">
+<link rel="canonical" href="https://cloudexe.tech/gcp/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cloudexe.tech/gcp/">
+<meta property="og:title" content="Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud">
+<meta property="og:description" content="Google Cloud GPU quota denied or A3/A4 capacity unavailable? Cloudexe attaches H100, H200, B200 and B300 GPUs to your existing GKE pods. Your app, Cloud Storage data and IAM stay in Google Cloud.">
+<meta property="og:image" content="https://cloudexe.tech/images/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud">
+<meta name="twitter:description" content="Google Cloud GPU quota denied or A3/A4 capacity unavailable? Cloudexe attaches H100, H200, B200 and B300 GPUs to your existing GKE pods. Your app, Cloud Storage data and IAM stay in Google Cloud.">
+<meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png">
+
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Cloudexe",
+        "item": "https://cloudexe.tech/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Google Cloud",
+        "item": "https://cloudexe.tech/gcp/"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "Add H100 GPUs to a GKE workload with Cloudexe",
+    "totalTime": "PT15M",
+    "step": [
+      {
+        "@type": "HowToStep",
+        "position": 1,
+        "name": "Deploy your app as usual",
+        "text": "Use your existing container image, Helm chart or manifest. Nothing about the image changes."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 2,
+        "name": "Wrap the start command with the Cloudexe launcher",
+        "text": "In the Deployment's pod spec, put the Cloudexe launcher in front of your existing command, with --gpuspec set to the GPU type and count, for example H100x1."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 3,
+        "name": "Add your API key",
+        "text": "Set the environment variable CLOUDEXE_APIKEY, ideally from a Kubernetes Secret."
+      },
+      {
+        "@type": "HowToStep",
+        "position": 4,
+        "name": "Roll out and test",
+        "text": "The pod schedules on a normal, CPU-only GKE node. Call it as before and the request is served by a remote H100."
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "I can't get GPU quota on Google Cloud. Can I still run GPU workloads in my Google Cloud project?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Your pods keep running on ordinary CPU nodes in your GKE cluster, and Cloudexe attaches H100, H200, B200 or B300 GPUs to them. You need no GPU quota or GPU VMs from Google Cloud."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work with Google Kubernetes Engine (GKE)?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. You change the pod spec the same way as on any Kubernetes cluster. Our recorded demo is on OpenShift on AWS, and the steps map 1:1 to GKE."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does my data leave my VPC?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The data your GPU work needs streams over an encrypted, outbound-only connection into GPU memory, which is wiped when the job ends. Cloudexe VMs have no writable storage, so nothing is stored outside your Google Cloud project."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need to change my code or container image?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. You wrap your existing start command with the Cloudexe launcher and add an API key. The image, the application code and the model files stay the same."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need VPC peering, a VPN or inbound firewall rules?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The connection is outbound-only from your pod."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How fast is it compared with a GPU in Google Cloud?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Serving GLM 5.3 on an H200 with vLLM, throughput measured 99% to 101% of a local H200 (an AWS H200 instance in us-east-1). Attaching the GPU adds 5 to 30 seconds when the pod starts."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does reading from Cloud Storage get slower through Cloudexe?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Only at high bandwidth. Cloud Storage reads and writes through Cloudexe run about 5% slower than local once you push past 10 Gbps. At 1 Gbps or less, the difference is too small to measure."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it cost more to use Cloudexe GPUs from Google Cloud?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "About 10% more than our standalone rates. An H100 used from your Google Cloud cluster starts at about $3.36 per GPU-hour."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What about Google Cloud egress charges?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use Cloudexe alongside GPUs I already have in Google Cloud?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Red Hat ran Cloudexe GPUs next to its own GPUs in the same OpenShift cluster, to run llm-d inference and benchmarking scenarios without rearchitecting."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do you also support AWS and Azure?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Cloudexe works the same way with EKS and ROSA on AWS, and AKS on Azure."
+        }
+      }
+    ]
+  }
+]
+</script>
+
+  <link rel="icon" type="image/x-icon" href="../images/logo.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/site.css" />
+  <link rel="stylesheet" href="../assets/css/cloud.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../" class="tn-logo">
+    <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
+      <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
+      <path fill="#F26419" d="m112,220.28c-29.46,0-57.15-11.47-77.98-32.3C13.19,167.15,1.72,139.46,1.72,110h27.71c0,22.05,8.59,42.79,24.18,58.38,15.59,15.59,36.33,24.18,58.38,24.18s42.79-8.59,58.38-24.18c15.59-15.59,24.18-36.33,24.18-58.38s-8.59-42.79-24.18-58.38c-15.6-15.59-36.33-24.18-58.38-24.18V-.28c29.46,0,57.15,11.47,77.98,32.3,20.83,20.83,32.3,48.52,32.3,77.98s-11.47,57.15-32.3,77.98c-20.83,20.83-48.52,32.3-77.98,32.3Z"/>
+    </svg>
+    <span class="tn-logo-name">Cloudexe</span>
+  </a>
+  <div class="tn-links">
+
+    <a href="../">Home</a>
+    <a href="../technology/">Technology</a>
+    <a href="../aws/">AWS</a>
+    <a href="../gcp/" aria-current="page">GCP</a>
+    <a href="../azure/">Azure</a>
+    <a href="../faq/">FAQ</a>
+    <a href="../pricing/">Pricing</a>
+    <a href="../blogs/">Blogs</a>
+    <a href="../about/">About</a>
+
+  </div>
+  <div class="tn-cta"><a href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Get in touch &rarr;</a></div>
+</nav>
+
+<main>
+
+  <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
+    <div class="ticker-track" aria-hidden="true">
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+    </div>
+  </div>
+  <div class="page">
+    <section class="sec cloud-article">
+  <p class="crumbs"><a href="../">Cloudexe</a> / Google Cloud</p>
+
+  <article>
+    <h1>Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud</h1>
+
+    <p class="lead">If Google Cloud won't give you GPU quota or a region is sold out, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Google Kubernetes Engine (GKE). Your application, Cloud Storage data, IAM and Workload Identity bindings, and monitoring stay in your Google Cloud project. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
+
+    <p>Setup is one change to your pod spec: wrap the container's start command with the Cloudexe launcher and add an API key. No new cloud account, no data migration, no application code changes. GPUs attach in 5 to 30 seconds, and vLLM inference throughput measures within 1% of a local GPU.</p>
+
+    <p><a class="cta" href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Start a POC</a><a class="cta secondary" href="#setup">See the setup steps</a></p>
+
+    <section id="problem">
+      <h2>Why GPUs are hard to get on Google Cloud</h2>
+      <p>Most teams hit one of three walls when they need H100 or Blackwell GPUs on Google Cloud:</p>
+      <ul>
+        <li><strong>Quota.</strong> GPU quota is set per region and per GPU type, and many projects start with little or none. Increase requests can take days or be denied.</li>
+        <li><strong>Capacity.</strong> Even with quota, A3 (H100), A3 Ultra (H200) and A4 (B200) VMs are often unavailable in the zone where your data and cluster live.</li>
+        <li><strong>Commitment.</strong> Guaranteed capacity means planning ahead. <a href="https://cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" rel="nofollow noopener">Dynamic Workload Scheduler calendar mode</a> shows GPU availability up to 60 days ahead and reserves 1 to 90 days, billed for the full reserved period. Flex-start mode waits until capacity frees up, so the start time is not guaranteed.</li>
+      </ul>
+      <p>The usual workaround is to move the GPU workload to a neocloud. That means a new account, copying data out of Cloud Storage, rebuilding networking, IAM and secrets, and a new security review. For a workload tied to Cloud Storage, Cloud SQL, Secret Manager or internal services, that&#x27;s weeks of work.</p>
+    </section>
+
+    <section id="options">
+      <h2>Your options when Google Cloud has no GPUs</h2>
+      <p>Cloudexe is the only option that adds GPUs without moving the workload or reserving weeks ahead.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th></th><th>Google Cloud on-demand GPU VMs</th><th>Dynamic Workload Scheduler</th><th>Move to a neocloud</th><th class="us">Cloudexe</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Where your app runs</th><td>Google Cloud</td><td>Google Cloud</td><td>Neocloud</td><td class="us">Google Cloud (your GKE cluster)</td></tr>
+            <tr><th>Data movement</th><td>None</td><td>None</td><td>Copy data out of Cloud Storage</td><td class="us">None; data streams to GPU memory only</td></tr>
+            <tr><th>Changes to IAM, networking, secrets</th><td>None</td><td>None</td><td>Rebuild them</td><td class="us">None</td></tr>
+            <tr><th>Time to first GPU</th><td>Depends on quota and zonal capacity</td><td>Flex-start: when capacity frees up. Calendar: book up to 60 days ahead</td><td>Weeks of migration work</td><td class="us">Minutes for in-stock GPUs (B300 reservations: 2 weeks); attach takes 5 to 30 s</td></tr>
+            <tr><th>Commitment</th><td>None, if capacity exists</td><td>Calendar: pay for the full 1 to 90 days</td><td>Usually a term contract</td><td class="us">Per GPU-hour; reservations optional</td></tr>
+            <tr><th>Code changes</th><td>None</td><td>None</td><td>Often</td><td class="us">None; wrap the start command</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Dynamic Workload Scheduler fits batch jobs that can wait for capacity, or a planned run booked weeks ahead. Cloudexe fits when you need GPUs now, for longer than 90 days, or alongside GPUs you already have.</p>
+    </section>
+
+    <section id="how-it-works">
+      <h2>How it works on Google Cloud</h2>
+      <p>Your pod stays in your cluster; the launcher sends only its GPU calls to a Cloudexe GPU VM over an encrypted tunnel that your pod opens.</p>
+      <figure>
+        <svg viewBox="0 44 760 328" role="img" aria-labelledby="dia-title dia-desc" font-family="inherit" font-size="13">
+          <title id="dia-title">Only GPU work leaves Google Cloud; your app, data and identity stay put</title>
+          <desc id="dia-desc">Inside your Google Cloud project, a GKE cluster runs your pod on a CPU-only node, with the Cloudexe launcher wrapping the start command. Cloud Storage, Cloud SQL, Secret Manager; IAM, Workload Identity, Cloud Logging; Cloud Audit Logs and VPC firewall rules keep working as is. An encrypted, outbound-only connection goes from the pod to a Cloudexe GPU VM with H100, H200, B200 or B300 GPUs: an attested confidential VM with no writable storage, GPU memory wiped on exit, and a hardened, immutable kernel.</desc>
+          <defs>
+            <marker id="cx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#F26419"/></marker>
+            <marker id="cx-arrow-q" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B5B1AA"/></marker>
+          </defs>
+          <rect x="24" y="56" width="400" height="300" rx="8" fill="none" stroke="#B5B1AA" stroke-width="1.25" stroke-dasharray="5 4"/>
+          <text x="40" y="80" font-weight="600" fill="#111110">Your Google Cloud project (VPC)</text>
+          <rect x="40" y="92" width="368" height="132" rx="8" fill="none" stroke="#C9C5BE"/>
+          <text x="56" y="114" font-size="11.5" font-weight="600" fill="#5A5750">GKE cluster</text>
+          <rect x="56" y="126" width="336" height="86" rx="8" fill="#FAFAF8" stroke="#B5B1AA" stroke-width="1.25"/>
+          <text x="72" y="150" font-weight="600" fill="#111110">Your pod, on a CPU-only node</text>
+          <text x="72" y="172" font-size="11.5" fill="#111110">App and container image unchanged</text>
+          <text x="72" y="190" font-size="11.5" fill="#111110">Cloudexe launcher wraps the start command</text>
+          <rect x="40" y="244" width="368" height="96" rx="8" fill="#FAFAF8" stroke="#B5B1AA" stroke-width="1.25"/>
+          <text x="56" y="268" font-weight="600" fill="#111110">Keeps working as is</text>
+          <text x="56" y="288" font-size="11.5" fill="#111110">Cloud Storage, Cloud SQL, Secret Manager</text>
+          <text x="56" y="304" font-size="11.5" fill="#111110">IAM, Workload Identity, Cloud Logging</text>
+          <text x="56" y="320" font-size="11.5" fill="#111110">Cloud Audit Logs and VPC firewall rules</text>
+          <path d="M224 212V243" fill="none" stroke="#B5B1AA" stroke-width="1.25" marker-start="url(#cx-arrow-q)" marker-end="url(#cx-arrow-q)"/>
+          <path d="M392 172H511" fill="none" stroke="#F26419" stroke-width="2" marker-end="url(#cx-arrow)"/>
+          <text x="470" y="146" text-anchor="middle" font-size="11.5" fill="#5A5750">Encrypted,</text>
+          <text x="470" y="161" text-anchor="middle" font-size="11.5" fill="#5A5750">outbound-only</text>
+          <rect x="512" y="96" width="224" height="132" rx="8" fill="#FEF0E7" stroke="#F26419" stroke-width="2"/>
+          <text x="528" y="120" font-weight="600" fill="#111110">Cloudexe GPU VM</text>
+          <text x="528" y="142" font-size="11.5" fill="#111110">H100, H200, B200 or B300</text>
+          <text x="528" y="158" font-size="11.5" fill="#111110">Attested confidential VM</text>
+          <text x="528" y="174" font-size="11.5" fill="#111110">No writable storage</text>
+          <text x="528" y="190" font-size="11.5" fill="#111110">GPU memory wiped on exit</text>
+          <text x="528" y="206" font-size="11.5" fill="#111110">Hardened, immutable kernel</text>
+          <text x="624" y="250" text-anchor="middle" font-size="11.5" fill="#5A5750">Only GPU work runs here</text>
+        </svg>
+        <figcaption>How Cloudexe attaches GPUs to a Google Cloud workload.</figcaption>
+      </figure>
+      <p>Because the pod never moves, everything it depends on in Google Cloud (Cloud Storage, databases, secrets, IAM and Workload Identity, logging) works exactly as before. There is nothing to re-platform and nothing to migrate.</p>
+    </section>
+
+    <section id="setup">
+      <h2>Set it up on GKE in 4 steps</h2>
+      <p>Our demo runs on Red Hat OpenShift Service on AWS, serving IBM Granite 3.1 8B with vLLM. On GKE the steps map 1:1 to Google Cloud&#x27;s native concepts: the same Deployment, launcher and API key, with Cloud Storage in place of S3, Workload Identity in place of IAM roles, and Cloud Logging in place of CloudWatch.</p>
+      <video controls preload="none" poster="../images/og-image.png">
+        <source src="../images/migrating-hyperscaler.mp4" type="video/mp4">
+        <a href="../images/migrating-hyperscaler.mp4">Watch the demo video</a>
+      </video>
+      <ol class="steps">
+        <li><strong>Deploy your app as usual.</strong> Use your existing container image, Helm chart or manifest. Nothing about the image changes.</li>
+        <li><strong>Wrap the start command with the Cloudexe launcher.</strong> In the Deployment's pod spec, put the launcher in front of your existing command:
+<pre><code>command: ["/bin/bash"]
+args:
+  - -c
+  - |
+    wget https://download.cloudexe.tech/downloads/cloudexe -O /tmp/cloudexe &amp;&amp; \
+    chmod +x /tmp/cloudexe &amp;&amp; \
+    /tmp/cloudexe --inbound_ports 8001 --envname my_env --gpuspec H100x1 -- \
+    python3 -m vllm.entrypoints.openai.api_server \
+      --model ibm-granite/granite-3.1-8b-instruct \
+      --port 8001 --download-dir /models-cache --max-model-len 4096</code></pre>
+        </li>
+        <li><strong>Add your API key</strong> as the environment variable <code>CLOUDEXE_APIKEY</code>, ideally from a Kubernetes Secret.</li>
+        <li><strong>Roll out and test.</strong> The pod schedules on a normal, CPU-only GKE node. Call it as before (<code>curl localhost:8001/v1/chat/completions</code>) and the request is served by a remote H100.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Launcher flag</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>--gpuspec H100x1</code></td><td>GPU type and count to attach</td></tr>
+            <tr><td><code>--inbound_ports 8001</code></td><td>Ports your app listens on</td></tr>
+            <tr><td><code>--envname</code></td><td>Name of your Cloudexe environment</td></tr>
+            <tr><td><code>--</code></td><td>Everything after it is your original command, unchanged</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="customers">
+      <h2>Used by Red Hat on OpenShift</h2>
+      <p>Red Hat used Cloudexe to add external GPUs alongside its own GPUs in an OpenShift cluster on AWS, for an llm-d lab at KubeCon.</p>
+      <blockquote>
+        <p>&quot;CloudExe made it incredibly easy to extend our existing GPU infrastructure by attaching external GPUs alongside our internal GPUs in the OpenShift cluster (running on AWS) for a KubeCon llm-d lab. The seamless integration allowed us to run parallel AI inference scenarios (single, naive load balancing and intelligent routing with llm-d) and benchmarking workloads without rearchitecting the environment. The flexibility and rapid availability of GPU resources significantly accelerated our deployments.&quot;</p>
+        <footer>— Red Hat</footer>
+      </blockquote>
+      <p>Cloudexe was also named in the <a href="https://www.youtube.com/watch?v=ACejhnsAuFU&amp;t=1316s" rel="noopener">KubeCon India keynote</a> (from 21:56).</p>
+    </section>
+
+    <section id="performance">
+      <h2>Performance: same throughput as a local GPU</h2>
+      <p>vLLM inference through Cloudexe delivers 99% to 101% of the tokens per second of a local GPU. We served GLM 5.3 (NVFP4) with vLLM on one H200, once on an AWS H200 instance in us-east-1 and once through a Cloudexe H200, and measured both with vllm-bench. The spread is measurement noise.</p>
+      <p>Cloud Storage and other object storage reads and writes through Cloudexe run about 5% slower than local once you push past 10 Gbps. At 1 Gbps or less, the difference is too small to measure.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Measured</th></tr></thead>
+          <tbody>
+            <tr><td>GPU attach time at pod start</td><td>5 to 30 seconds, once per launch</td></tr>
+            <tr><td>vLLM throughput vs. local GPU</td><td>99% to 101% of tokens/sec (H200, GLM 5.3 NVFP4, vllm-bench)</td></tr>
+            <tr><td>Object storage read/write vs. local</td><td>About 5% slower above 10 Gbps; no measurable difference at 1 Gbps or less</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The attach time is paid once when the pod starts, so it doesn't matter for long-running inference servers, training or batch jobs.</p>
+    </section>
+
+    <section id="security">
+      <h2>Security: your data never rests outside Google Cloud</h2>
+      <p>Cloudexe GPU VMs have no writable storage, so customer data cannot be saved on our side.</p>
+      <ul>
+        <li><strong>Outbound-only.</strong> The launcher opens an encrypted connection out of your pod. No inbound ports, no VPC peering, no IP allowlisting.</li>
+        <li><strong>Attested confidential VMs.</strong> Each GPU VM is verified by attestation before your workload connects.</li>
+        <li><strong>Minimal, immutable host.</strong> GPU nodes run only a hardened, immutable Linux kernel.</li>
+        <li><strong>Memory wiped on exit.</strong> Data loads straight into GPU memory, which is wiped when the workload ends.</li>
+        <li><strong>Your controls stay in place.</strong> IAM, Workload Identity, Cloud Storage bucket permissions, Cloud Audit Logs, Cloud Logging and your VPC firewall rules keep working as they do today.</li>
+        <li><strong>SOC 2 Type II.</strong> Report available on request. For HIPAA, PCI-DSS, FedRAMP or GDPR, <a href="mailto:info@cloudexe.tech">contact us</a>.</li>
+      </ul>
+    </section>
+
+    <section id="pricing">
+      <h2>Pricing</h2>
+      <p>Using Cloudexe GPUs from your Google Cloud cluster costs about 10% more than our standalone rates, so an H100 starts at about $3.36 per GPU-hour. Final rates depend on term and volume; see <a href="../pricing/">full pricing</a>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>GPU</th><th>Memory</th><th>Standalone, from (per GPU-hour)</th><th class="us">Used from Google Cloud, from (per GPU-hour)</th></tr></thead>
+          <tbody>
+            <tr><td>NVIDIA H100</td><td>80 GB HBM3</td><td>$3.05</td><td class="us">~$3.36</td></tr>
+            <tr><td>NVIDIA H200</td><td>141 GB HBM3e</td><td>$3.50</td><td class="us">~$3.85</td></tr>
+            <tr><td>NVIDIA B200</td><td>192 GB HBM3e</td><td>$5.00</td><td class="us">~$5.50</td></tr>
+            <tr><td>NVIDIA B300</td><td>288 GB HBM3e</td><td>$6.00</td><td class="us">$6.50 (2-year term, 2-week lead time)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Google Cloud bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small next to the savings on GPU-hours.</p>
+    </section>
+
+    <section id="faq" class="faq">
+      <h2>FAQ</h2>
+
+      <h3>I can&#x27;t get GPU quota on Google Cloud. Can I still run GPU workloads in my Google Cloud project?</h3>
+      <p>Yes. Your pods keep running on ordinary CPU nodes in your GKE cluster, and Cloudexe attaches H100, H200, B200 or B300 GPUs to them. You need no GPU quota or GPU VMs from Google Cloud.</p>
+
+      <h3>Does it work with Google Kubernetes Engine (GKE)?</h3>
+      <p>Yes. You change the pod spec the same way as on any Kubernetes cluster. Our recorded demo is on OpenShift on AWS, and the steps map 1:1 to GKE.</p>
+
+      <h3>Does my data leave my VPC?</h3>
+      <p>The data your GPU work needs streams over an encrypted, outbound-only connection into GPU memory, which is wiped when the job ends. Cloudexe VMs have no writable storage, so nothing is stored outside your Google Cloud project.</p>
+
+      <h3>Do I need to change my code or container image?</h3>
+      <p>No. You wrap your existing start command with the Cloudexe launcher and add an API key. The image, the application code and the model files stay the same.</p>
+
+      <h3>Do I need VPC peering, a VPN or inbound firewall rules?</h3>
+      <p>No. The connection is outbound-only from your pod.</p>
+
+      <h3>How fast is it compared with a GPU in Google Cloud?</h3>
+      <p>Serving GLM 5.3 on an H200 with vLLM, throughput measured 99% to 101% of a local H200 (an AWS H200 instance in us-east-1). Attaching the GPU adds 5 to 30 seconds when the pod starts.</p>
+
+      <h3>Does reading from Cloud Storage get slower through Cloudexe?</h3>
+      <p>Only at high bandwidth. Cloud Storage reads and writes through Cloudexe run about 5% slower than local once you push past 10 Gbps. At 1 Gbps or less, the difference is too small to measure.</p>
+
+      <h3>Does it cost more to use Cloudexe GPUs from Google Cloud?</h3>
+      <p>About 10% more than our standalone rates. An H100 used from your Google Cloud cluster starts at about $3.36 per GPU-hour.</p>
+
+      <h3>What about Google Cloud egress charges?</h3>
+      <p>Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings.</p>
+
+      <h3>Can I use Cloudexe alongside GPUs I already have in Google Cloud?</h3>
+      <p>Yes. Red Hat ran Cloudexe GPUs next to its own GPUs in the same OpenShift cluster, to run llm-d inference and benchmarking scenarios without rearchitecting.</p>
+
+      <h3>Do you also support AWS and Azure?</h3>
+      <p>Yes. See <a href="../aws/">Cloudexe on AWS</a> and <a href="../azure/">Cloudexe on Azure</a>.</p>
+    </section>
+
+    <section class="final" id="contact">
+      <h2>Get GPUs into your Google Cloud cluster this week</h2>
+      <p>A proof of concept takes about 15 minutes: one pod spec change on a cluster you already run. Email <a href="mailto:hello@cloudexe.tech">hello@cloudexe.tech</a> with the GPU type and count you need.</p>
+      <p><a class="cta" href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Start a POC</a><a class="cta secondary" href="../technology/">How GPU-Bridge works</a></p>
+    </section>
+  </article>
+    </section>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+// Demo video: preload="none" so nothing downloads until the visitor asks for it.
+(function () {
+  const modal = document.getElementById('demo-modal');
+  const video = document.getElementById('demo-video');
+  document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
+    modal.showModal();
+    video.play().catch(() => {});
+  }));
+  document.getElementById('demo-close').addEventListener('click', () => modal.close());
+  // Clicking the backdrop (outside the video) closes too.
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', () => video.pause());
+})();
+</script>
+</body>
+</html>
