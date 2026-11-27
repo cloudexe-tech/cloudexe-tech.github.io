@@ -5,626 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GPUs inside your AWS, GCP &amp; Azure, no migration | Cloudexe</title>
   <meta name="description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
+  <link rel="canonical" href="https://cloudexe.tech/" />
   <!-- Open Graph / LinkedIn -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cloudexe.tech/" />
-  <meta property="og:title" content="Cloudexe — GPUs inside your AWS, GCP &amp; Azure, no migration" />
+  <meta property="og:title" content="GPUs inside your AWS, GCP &amp; Azure, no migration | Cloudexe" />
   <meta property="og:description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
   <meta property="og:image" content="https://cloudexe.tech/images/og-image.png" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cloudexe — GPUs inside your AWS, GCP &amp; Azure, no migration" />
+  <meta name="twitter:title" content="GPUs inside your AWS, GCP &amp; Azure, no migration | Cloudexe" />
   <meta name="twitter:description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
   <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png" />
-  <link rel="canonical" href="https://cloudexe.tech/" />
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Organization",
-        "@id": "https://cloudexe.tech/#org",
-        "name": "Cloudexe",
-        "legalName": "Cloudexe Inc.",
-        "url": "https://cloudexe.tech/",
-        "logo": "https://cloudexe.tech/images/logo.png",
-        "email": "hello@cloudexe.tech",
-        "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://cloudexe.tech/#website",
-        "url": "https://cloudexe.tech/",
-        "name": "Cloudexe",
-        "publisher": { "@id": "https://cloudexe.tech/#org" }
-      },
-      {
-        "@type": "Service",
-        "@id": "https://cloudexe.tech/#gpu-bridge",
-        "name": "Cloudexe GPU-Bridge",
-        "serviceType": "GPU cloud capacity for AWS, GCP and Azure",
-        "provider": { "@id": "https://cloudexe.tech/#org" },
-        "areaServed": "US",
-        "description": "Use Cloudexe GPUs from your existing AWS, GCP or Azure environment when you can't get GPU capacity or quota there. Your app containers stay in your VPC; only GPU work runs on encrypted, attested confidential-computing GPU VMs. Integration is a one-line Kubernetes PodSpec change, with no data migration, API integration or workflow changes.",
-        "hasOfferCatalog": {
-          "@type": "OfferCatalog",
-          "name": "Indicative GPU pricing (starting rates per GPU-hour)",
-          "itemListElement": [
-            { "@type": "Offer", "name": "NVIDIA H100 80 GB HBM3", "price": "3.05", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "3.05", "priceCurrency": "USD", "unitText": "GPU-hour" } },
-            { "@type": "Offer", "name": "NVIDIA H200 141 GB HBM3e", "price": "3.50", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "3.50", "priceCurrency": "USD", "unitText": "GPU-hour" } },
-            { "@type": "Offer", "name": "NVIDIA B200 192 GB HBM3e", "price": "5.00", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "5.00", "priceCurrency": "USD", "unitText": "GPU-hour" } },
-            { "@type": "Offer", "name": "NVIDIA B300 288 GB HBM3e", "price": "6.00", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "6.00", "priceCurrency": "USD", "unitText": "GPU-hour" } }
-          ]
-        }
-      },
-      {
-        "@type": "FAQPage",
-        "@id": "https://cloudexe.tech/#faq",
-        "mainEntity": [
-          { "@type": "Question", "name": "Who is Cloudexe for?", "acceptedAnswer": { "@type": "Answer", "text": "Teams spending meaningfully on Azure, AWS or GCP GPU instances who want to reduce cost, or who need GPU compute beyond what their hyperscaler can provide, while keeping workloads and data entirely within their own VPC." } },
-          { "@type": "Question", "name": "What kind of workloads are supported?", "acceptedAnswer": { "@type": "Answer", "text": "Most GPU-heavy workloads work out of the box: LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling and scientific computation." } },
-          { "@type": "Question", "name": "Is this secure?", "acceptedAnswer": { "@type": "Answer", "text": "GPU access is over an encrypted SSL connection. Only outbound connections from your infrastructure are used, with no inbound ports required. Your containers keep running inside your VPC and no data leaves your private network; only compute cycles move to the GPU." } },
-          { "@type": "Question", "name": "How do you handle dependencies on internal private resources?", "acceptedAnswer": { "@type": "Answer", "text": "Your containers still run inside your VPC; only the compute happens outside. Nothing needs to change in your ACL or networking rules, and your dependencies stay private and accessible as if the GPU were local." } },
-          { "@type": "Question", "name": "Is there a performance penalty?", "acceptedAnswer": { "@type": "Answer", "text": "There is a one-time launch delay of a few seconds to a minute while the GPU attaches and initializes, and a few milliseconds of latency per API call. For long-running and batch workloads these are negligible next to GPU compute time." } },
-          { "@type": "Question", "name": "What happens to my data?", "acceptedAnswer": { "@type": "Answer", "text": "Data is loaded directly into GPU VRAM and never stored outside your VPC. When the workload exits, GPU memory is wiped, so nothing persists beyond the lifecycle of your job." } },
-          { "@type": "Question", "name": "What about compliance?", "acceptedAnswer": { "@type": "Answer", "text": "Cloudexe is SOC 2 Type II compliant. For HIPAA, PCI-DSS, FedRAMP, GDPR or sector-specific requirements, contact info@cloudexe.tech." } },
-          { "@type": "Question", "name": "How much work is a POC?", "acceptedAnswer": { "@type": "Answer", "text": "Very little. Copy the Cloudexe launcher binary into your container and launch your workload command through it. Full integrations have been completed in as little as 15 minutes." } },
-          { "@type": "Question", "name": "How mature is this product?", "acceptedAnswer": { "@type": "Answer", "text": "The GPU-Bridge technology is proven and actively used by world-class universities for research workloads." } }
-        ]
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cloudexe.tech/#org",
+      "name": "Cloudexe",
+      "legalName": "Cloudexe Inc.",
+      "url": "https://cloudexe.tech/",
+      "logo": "https://cloudexe.tech/images/logo.png",
+      "email": "hello@cloudexe.tech",
+      "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cloudexe.tech/#website",
+      "url": "https://cloudexe.tech/",
+      "name": "Cloudexe",
+      "publisher": {
+        "@id": "https://cloudexe.tech/#org"
       }
-    ]
-  }
+    }
+  ]
+}
   </script>
-  <link rel="icon" type="image/x-icon" href="/images/logo.ico" />
+  <link rel="icon" type="image/x-icon" href="images/logo.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --orange:   #F26419;
-      --orange-l: #FEF0E7;
-      --orange-b: #FDDCC9;
-      --ink:      #111110;
-      --mid:      #5A5750;
-      --dim:      #9E9B96;
-      --line:     #E8E5E0;
-      --bg:       #FAFAF8;
-      --white:    #FFFFFF;
-      --nav-h:    56px;
-      --r:        10px;
-    }
-    html { scroll-behavior: smooth; }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--white); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-
-    /* ── Top nav ── */
-    .topnav {
-      position: sticky; top: 0; z-index: 60;
-      height: var(--nav-h);
-      background: var(--ink);
-      display: flex; align-items: center;
-      padding: 0 40px; gap: 0;
-      border-bottom: 1px solid rgba(255,255,255,.06);
-    }
-    .tn-logo {
-      display: flex; align-items: center; gap: 9px;
-      text-decoration: none; margin-right: 28px; flex-shrink: 0;
-    }
-    .tn-logo-name { font-size: 18.5px; font-weight: 800; letter-spacing: -.4px; color: #fff; }
-    .tn-links {
-      display: flex; align-items: center; gap: 2px; flex: 1; overflow: hidden;
-    }
-    .tn-links a {
-      font-size: 14px; font-weight: 500; color: rgba(255,255,255,.42);
-      text-decoration: none; padding: 6px 9px; border-radius: 6px; white-space: nowrap;
-      transition: color .12s, background .12s;
-    }
-    .tn-links a:hover { color: rgba(255,255,255,.88); background: rgba(255,255,255,.07); }
-    .tn-cta { margin-left: 12px; flex-shrink: 0; }
-    .tn-cta a {
-      font-size: 14px; font-weight: 600; color: #fff;
-      background: var(--orange); border-radius: var(--r);
-      padding: 7px 16px; text-decoration: none; transition: background .12s;
-    }
-    .tn-cta a:hover { background: #D9580F; }
-
-    /* ── Shared sections ── */
-    .sec      { padding: 72px 64px; border-bottom: 1px solid var(--line); }
-    .sec-tint { padding: 72px 64px; border-bottom: 1px solid var(--line); background: var(--bg); }
-    .label {
-      display: inline-block; font-size: 11.5px; font-weight: 700;
-      letter-spacing: .8px; text-transform: uppercase;
-      color: var(--mid); margin-bottom: 16px;
-    }
-
-    .btn {
-      display: inline-flex; align-items: center;
-      font-family: inherit; font-size: 15.5px; font-weight: 600;
-      padding: 9px 20px; border-radius: var(--r);
-      border: none; cursor: pointer; text-decoration: none; transition: all .12s;
-    }
-    .btn-sm { font-size: 14px; padding: 8px 18px; }
-    .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 1px 4px rgba(242,100,25,.3); }
-    .btn-primary:hover { background: #D9580F; transform: translateY(-1px); }
-    .btn-outline { background: transparent; color: var(--mid); border: 1.5px solid var(--line); }
-    .btn-outline:hover { border-color: #C2BEB7; color: var(--ink); }
-    /* ── Typography ── */
-    .hero-s {
-      font-size: clamp(32px, 4vw, 40px); font-weight: 600;
-      letter-spacing: -2px; line-height: 1.07;
-      margin-bottom: 32px; max-width: 990px;
-    }
-    .sec-body {
-      margin-top: 28px; font-size: 20.5px; font-weight: 500;
-      color: var(--ink); line-height: 1.6; max-width: 990px;
-    }
-    .sec-body em { font-style: normal; color: var(--orange); font-weight: 700; }
-
-    /* ── Cards ── */
-    .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
-    .card {
-      border: 1.5px solid var(--line); border-radius: 12px;
-      padding: 26px 24px; background: var(--white);
-      transition: border-color .14s, box-shadow .14s;
-    }
-    .card:hover { border-color: #C5C1BA; box-shadow: 0 4px 18px rgba(0,0,0,.06); }
-
-    /* ── Cards & lists ── */
-    .prob-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; row-gap: 10px; margin-bottom: 24px; }
-    .prob-item { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
-    .prob-tag { font-size: 11.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
-    .prob-text { font-size: 15.5px; color: var(--mid); line-height: 1.6; }
-    .prob-bridge { display: flex; align-items: stretch; gap: 0; margin-top: 24px; }
-    .bridge-item {
-      flex: 1; background: var(--bg); border: 1px solid var(--line);
-      border-radius: 10px; padding: 18px 20px;
-      font-size: 14px; color: var(--mid); line-height: 1.6;
-    }
-    .bridge-item strong { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--orange); margin-bottom: 6px; }
-    .bridge-arrow {
-      display: flex; align-items: center; padding: 0 10px;
-      font-size: 18.5px; color: var(--orange); flex-shrink: 0;
-    }
-
-    /* ── CTA ── */
-    .cta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 32px; }
-
-    /* ── Footer ── */
-    .foot { background: var(--ink); padding: 24px 64px; }
-    .foot-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-    .foot-logo { display: flex; align-items: center; gap: 7px; text-decoration: none; }
-    .foot-copy { font-size: 14px; color: rgba(255,255,255,.18); }
-    .foot-links { display: flex; gap: 16px; }
-    .foot-links a { font-size: 14px; color: rgba(255,255,255,.26); text-decoration: none; transition: color .12s; }
-    .foot-links a:hover { color: rgba(255,255,255,.6); }
-
-    /* ── Problem page ── */
-    .bridge-section { margin-top: 32px; }
-    .bridge-h { font-size:22px; font-weight:800; letter-spacing:-.5px; color:var(--ink); margin-bottom:8px; }
-    .bridge-badge { font-size:12.5px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; color:var(--orange); vertical-align:middle; margin-left:8px; }
-    .bridge-intro { margin-top:0; font-size:17px; }
-
-    /* ── Pricing ── */
-    .pricing-card { padding: 28px 28px 24px; }
-    .pricing-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:1100px; }
-    .pricing-hd { margin-bottom:20px; }
-    .pricing-type { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:4px; }
-    .pricing-desc { font-size:14px; color:var(--mid); line-height:1.5; }
-    .pricing-rows { display:flex; flex-direction:column; border-top:1px solid var(--line); }
-    .pricing-row { display:flex; align-items:center; justify-content:space-between; padding:12px 0; }
-    .pricing-row:not(:last-child) { border-bottom: 1px solid var(--line); }
-    .gpu-name { font-size:14px; font-weight:600; color:var(--ink); }
-    .gpu-spec { font-size:12.5px; color:var(--dim); }
-    .price-val { font-size:20px; font-weight:700; color:var(--ink); }
-    .price-from, .price-unit { font-size:14px; font-weight:500; color:var(--mid); }
-    .cta-card-flex { display:flex; flex-direction:column; justify-content:space-between; gap:20px; }
-    .ent-bullets { border-top:1px solid var(--line); padding-top:16px; display:flex; flex-direction:column; gap:12px; }
-    .ent-bullet { display:flex; gap:10px; align-items:flex-start; }
-    .dot { width: 5px; height: 5px; min-width: 5px; border-radius: 50%; background: var(--orange); opacity: .6; margin-top: 5px; flex-shrink: 0; }
-    .dot-anchor { margin-top:6px; flex-shrink:0; }
-    .ent-bullet-text { font-size:14.5px; color:var(--mid); line-height:1.5; }
-    .ent-cta { margin-top: 24px; }
-    .page-intro { font-size:17px; color:var(--mid); margin-top:8px; margin-bottom:36px; max-width:560px; }
-    .page-intro em { font-style:normal; color:var(--orange); font-weight:600; }
-
-    /* ── Get Access ── */
-    .prob-tag-lg { margin-bottom: 10px; }
-    .cta-body-text { font-size:16.5px; color:var(--mid); line-height:1.65; }
-    .cta-body-text strong { color:var(--ink); }
-    .cta-body-text .accent { color:var(--orange); font-weight:600; }
-    .btn-self { align-self: flex-start; }
-
-    /* ── Blogs ── */
-    .blogs-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
-    .blog-card { display:flex; flex-direction:column; text-decoration:none; }
-    .blog-meta { font-size:12.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--dim); }
-    .blog-card h3 { margin-top:12px; font-size:20px; font-weight:700; line-height:1.35; color:var(--ink); }
-    .blog-card p { margin-top:10px; font-size:16px; line-height:1.65; color:var(--mid); }
-    .blog-card .read-more { margin-top:auto; padding-top:18px; font-size:15px; font-weight:600; color:var(--orange); }
-    .blog-card:hover .read-more { text-decoration:underline; }
-
-    /* ── About us ── */
-    .about-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-top:32px; }
-    .about-grid .card h3 { font-size:12.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--mid); margin-bottom:12px; }
-    .about-grid .card p { font-size:16.5px; color:var(--mid); line-height:1.65; }
-    .about-grid .card p + p { margin-top:10px; }
-    .about-grid .card strong { color:var(--ink); font-weight:600; }
-    .about-grid .card a { color:var(--orange); font-weight:600; text-decoration:none; }
-    .about-grid .card a:hover { text-decoration:underline; }
-    .investor-logo { display:block; height:40px; width:auto; max-width:180px; object-fit:contain; margin-top:14px; }
-    .about-team { grid-column:1 / -1; }
-    .team-list { display:flex; flex-wrap:wrap; gap:16px 48px; }
-    .team-member .name { font-size:17px; font-weight:700; color:var(--ink); }
-    .team-member .role { font-size:15px; color:var(--dim); margin:2px 0 6px; }
-    .team-member .linkedin { font-size:15px; }
-
-    /* ── Home page hero ── */
-    .home-page {
-      min-height: calc(100vh - var(--nav-h));
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-    }
-    /* ── Running banner (home) ── */
-    .ticker {
-      overflow: hidden;
-      background: var(--orange-l);
-      border-bottom: 1px solid var(--orange-b);
-      color: var(--ink);
-      font-size: 14px; font-weight: 500;
-      white-space: nowrap;
-    }
-    .ticker-track {
-      display: inline-flex;
-      animation: ticker-scroll 35s linear infinite;
-    }
-    .ticker:hover .ticker-track { animation-play-state: paused; }
-    .ticker-item { padding: 9px 48px; }
-    .ticker-item b { color: var(--orange); font-weight: 700; }
-    @keyframes ticker-scroll {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ticker-track { animation: none; }
-    }
-    .home-page .main {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      overflow: hidden;
-    }
-    .col-left {
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 40px 52px 40px 64px;
-      border-right: 1px solid var(--line);
-      background: var(--white);
-      min-width: 0;
-    }
-    .col-right {
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 40px 64px 40px 52px;
-      gap: 28px;
-      background: var(--bg);
-      min-width: 0;
-    }
-    .hero-label {
-      display: inline-block; font-size: 12.5px; font-weight: 700;
-      letter-spacing: .8px; text-transform: uppercase;
-      color: var(--mid); margin-bottom: 20px;
-      animation: fadeUp .6s ease both;
-    }
-    .home-page h1 {
-      font-size: clamp(30px, 3.6vw, 54px); font-weight: 800;
-      letter-spacing: -2px; line-height: 1.06;
-      color: var(--ink); margin-bottom: 18px;
-      animation: fadeUp .7s .05s ease both;
-    }
-    .home-page h1 em { font-style: normal; color: var(--orange); }
-    .hero-kicker {
-      font-size: clamp(14px, 1.15vw, 16px); font-weight: 500;
-      color: var(--mid); margin-bottom: 20px; margin-top: -10px;
-    }
-    .hero-sub {
-      font-size: clamp(15px, 1.26vw, 18.5px); color: var(--mid);
-      line-height: 1.65; max-width: 520px; margin-bottom: 32px;
-      animation: fadeUp .8s .1s ease both;
-    }
-    .hero-sub:has(+ .hero-sub) { margin-bottom: 4px; }
-    .hero-sub { position: relative; padding-left: 1.6em; }
-    .hero-sub::before {
-      content: "\2713";
-      position: absolute; left: 0; top: 0;
-      color: #16A34A; font-weight: 800;
-    }
-    .hero-sub em { font-style: italic; color: var(--ink); font-weight: 500; }
-    .hero-btn {
-      display: inline-flex; align-items: center; align-self: flex-start;
-      font-family: inherit; font-size: 16px; font-weight: 600;
-      color: #fff; background: var(--orange); border: 1.5px solid var(--orange);
-      border-radius: var(--r); padding: 11px 28px; text-decoration: none;
-      line-height: 1.25; justify-content: center;
-      cursor: pointer; box-shadow: 0 1px 4px rgba(242,100,25,.28);
-      animation: fadeUp .9s .15s ease both;
-      transition: background .14s, box-shadow .14s, transform .14s;
-    }
-    .hero-btn:hover {
-      background: #D9580F; border-color: #D9580F; box-shadow: 0 4px 16px rgba(242,100,25,.32);
-      transform: translateY(-1px);
-    }
-    .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
-    .hero-btn-outline {
-      color: var(--ink); background: transparent;
-      border: 1.5px solid var(--line); box-shadow: none; gap: 8px;
-    }
-    .hero-btn-outline:hover { background: var(--bg); border-color: #C2BEB7; box-shadow: none; }
-
-    /* ── SOC 2 compliance chip (from pythos.github.io) ── */
-    .hero-trust {
-      margin-top: 22px; align-self: flex-start;
-      display: inline-flex; align-items: center; gap: 12px;
-      padding: 10px 16px 10px 12px;
-      border: 1px solid var(--line); border-radius: 14px; background: var(--white);
-      animation: fadeUp 1s .2s ease both;
-    }
-    .trust-mark { width: 52px; height: 52px; flex-shrink: 0; margin: -6px -4px -6px -6px; } /* PNG has built-in padding */
-    .trust-copy { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
-    .trust-copy strong { font-size: 15px; font-weight: 700; color: var(--ink); }
-    .trust-copy span { font-size: 13.5px; font-weight: 500; color: var(--mid); }
-    .trust-link {
-      align-self: stretch; display: flex; align-items: center;
-      padding-left: 14px; border-left: 1px solid var(--line);
-      font-size: 14px; font-weight: 700; white-space: nowrap;
-      color: var(--orange); text-decoration: none;
-    }
-    .trust-link:hover { text-decoration: underline; }
-
-    /* ── Demo video modal ── */
-    .video-modal {
-      border: none; padding: 0; background: transparent;
-      margin: auto; /* global reset zeroes the dialog's default centering margin */
-      width: min(1100px, 92vw); max-width: none; max-height: none;
-    }
-    .video-modal::backdrop { background: rgba(17,17,16,.82); }
-    .video-modal img { display: block; width: 100%; max-height: 85vh; object-fit: contain; border-radius: 10px; background: #fff; }
-    .video-modal video { display: block; width: 100%; max-height: 85vh; border-radius: 10px; background: #000; }
-    .video-close {
-      position: absolute; top: 8px; right: 8px; z-index: 1;
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: rgba(0,0,0,.6); color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
-    }
-    .video-close:hover { background: rgba(0,0,0,.85); }
-    /* shared orange eyebrow label used across home page */
-    .whether-heading,
-    .benefits-label {
-      font-size: 12.5px; font-weight: 700; letter-spacing: .8px;
-      text-transform: uppercase; color: var(--mid);
-    }
-    /* ── Why Cloudexe flowchart ── */
-    .why { display: flex; flex-direction: column; gap: 10px; }
-    .why-lede {
-      font-size: clamp(14px, 1.15vw, 16.5px); color: var(--mid); line-height: 1.55;
-      margin-bottom: 6px;
-    }
-    .wf { width: 100%; max-width: 420px; margin: 0 auto; }
-    .wf svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .wf text { font-family: inherit; text-anchor: middle; dominant-baseline: central; }
-    .wf-t   { font-size: 14px; font-weight: 600; fill: var(--ink); }
-    .wf-t-o { font-size: 14px; font-weight: 600; fill: var(--mid); }
-    .wf-t-w { font-size: 14px; font-weight: 600; fill: #fff; }
-    .wf-lbl { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; fill: var(--dim); }
-    .wf-lbl-cx { fill: var(--orange); }
-    .wf-term { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; }
-    .wf-term-end { fill: var(--ink); stroke: var(--ink); }
-    .wf-box  { fill: var(--white); stroke: #C9C5BE; stroke-width: 1.25; }
-    .wf-box-cx { fill: var(--orange-l); stroke: var(--orange); stroke-width: 2; }
-    .wf-ln    { fill: none; stroke: #B5B1AA; stroke-width: 1.5; }
-    .wf-ln-cx { fill: none; stroke: var(--orange); stroke-width: 2; }
-    .wf-ah    { fill: #B5B1AA; }
-    .wf-ah-cx { fill: var(--orange); }
-    .rule { width: 100%; height: 1px; background: var(--line); }
-    .benefits-label { margin-bottom: 12px; }
-    .benefits-sentence {
-      font-size: clamp(15px, 1.26vw, 18.5px); color: var(--mid); line-height: 1.7;
-      border-left: 2px solid var(--orange); padding-left: 12px;
-    }
-    .home-page footer {
-      padding: 10px 48px; border-top: 1px solid var(--line); background: var(--white);
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .footer-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
-    .footer-copy { font-size: 14px; color: var(--dim); }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; }
-    .reveal.in { opacity: 1; transform: none; }
-    .d1 { transition-delay: .07s; }
-    .d2 { transition-delay: .14s; }
-    .d3 { transition-delay: .21s; }
-    .d4 { transition-delay: .28s; }
-    .d5 { transition-delay: .35s; }
-
-    /* ── FAQ accordion ── */
-    .faq-accordion { display: flex; flex-direction: column; }
-    .faq-item { border-bottom: 1px solid var(--line); }
-    .faq-item:first-of-type { border-top: 1px solid var(--line); }
-    .faq-item summary {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 20px; cursor: pointer; padding: 20px 0;
-      font-size: 17px; font-weight: 600; color: var(--ink);
-      letter-spacing: -.2px; line-height: 1.35; list-style: none;
-      user-select: none; transition: color .15s;
-    }
-    .faq-item summary::-webkit-details-marker { display: none; }
-    .faq-item[open] > summary { color: var(--orange); }
-    .faq-chevron {
-      width: 18px; height: 18px; min-width: 18px;
-      color: var(--dim); transition: transform .22s, color .22s; flex-shrink: 0;
-    }
-    .faq-item[open] .faq-chevron { transform: rotate(180deg); color: var(--orange); }
-    .faq-body { padding: 0 0 22px; font-size: 16px; color: var(--mid); line-height: 1.7; }
-    .faq-body p { margin-bottom: 12px; }
-    .faq-body p:last-child { margin-bottom: 0; }
-    .faq-body strong { color: var(--ink); font-weight: 600; }
-    .faq-body a { color: var(--orange); text-underline-offset: 2px; }
-    .faq-bullets { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .faq-bullet { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; color: var(--mid); line-height: 1.65; }
-    .faq-bullet-dot { width: 6px; height: 6px; min-width: 6px; border-radius: 50%; margin-top: 9px; flex-shrink: 0; background: var(--orange); opacity: .7; }
-    .faq-callout {
-      display: flex; align-items: flex-start; gap: 11px;
-      background: var(--orange-l); border: 1px solid var(--orange-b);
-      border-radius: 10px; padding: 13px 15px; margin-top: 14px;
-    }
-    .faq-callout-dot { width: 6px; height: 6px; min-width: 6px; border-radius: 50%; background: var(--orange); margin-top: 8px; flex-shrink: 0; }
-    .faq-callout p { font-size: 15px; color: #7A3A12; line-height: 1.6; margin-bottom: 0 !important; }
-    .faq-callout strong { color: #5C2A0C !important; }
-
-    /* ── Technology animation ── */
-    .ta-lede { font-size: clamp(18px, 1.6vw, 22px); color: var(--mid); margin: -16px 0 36px; }
-    .ta {
-      display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px; align-items: center;
-      --dur: 10s;
-    }
-    .ta-svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .ta-svg text { font-family: inherit; text-anchor: middle; dominant-baseline: central; font-size: 15px; font-weight: 600; fill: var(--ink); }
-    .ta-svg .ta-zone { text-anchor: start; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; fill: var(--dim); }
-    .ta-svg .ta-zone-cx { fill: var(--orange); }
-    .ta-svg .ta-zone-sub { text-transform: none; letter-spacing: 0; font-weight: 600; }
-    .ta-svg .ta-cap { font-size: 13px; fill: var(--mid); }
-    .ta-panel { fill: var(--bg); stroke: #D4D0C9; stroke-width: 1.25; stroke-dasharray: 5 4; }
-    .ta-panel-cx { fill: var(--orange-l); stroke: var(--orange-b); }
-    .ta-svc rect { fill: var(--white); stroke: #C9C5BE; stroke-width: 1.25; }
-    .ta-svc text { font-size: 14px; fill: var(--mid); }
-    .ta-wire { fill: none; stroke: #B5B1AA; stroke-width: 1.5; }
-    .ta-pod  { fill: var(--white); stroke: var(--ink); stroke-width: 1.5; }
-    .ta-node { fill: var(--white); stroke: var(--orange); stroke-width: 1.5; animation: taNode var(--dur) ease-in-out infinite; }
-    .ta-ghost { fill: none; stroke: #B5B1AA; stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; animation: taGhost var(--dur) ease-in-out infinite; }
-    .ta-bridge {
-      fill: none; stroke: var(--orange); stroke-width: 3; stroke-linecap: round;
-      stroke-dasharray: 94; stroke-dashoffset: 94; animation: taBridge var(--dur) ease-in-out infinite;
-    }
-    .ta-svg .ta-blabel { font-size: 12px; font-weight: 700; fill: var(--orange); opacity: 0; animation: taFadeBridge var(--dur) ease-in-out infinite; }
-    .ta-packets { opacity: 0; animation: taPackets var(--dur) linear infinite; }
-    .ta-pk { fill: var(--orange); }
-    .ta-pk-1 { animation: taPkR 1.1s linear infinite; }
-    .ta-pk-2 { animation: taPkL 1.1s .55s linear infinite; }
-    .ta-chip { animation: taChip var(--dur) ease-in-out infinite; }
-    .ta-chip rect { fill: var(--orange); }
-    .ta-svg .ta-chip text { fill: #fff; font-weight: 700; }
-
-    .ta-seal circle { fill: var(--orange); stroke: var(--orange-l); stroke-width: 3; }
-    .ta-seal-shackle { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
-    .ta-seal-body { fill: #fff; }
-    .ta-badge rect { fill: var(--white); stroke: var(--orange); stroke-width: 1.5; }
-    .ta-svg .ta-badge text { font-size: 12.5px; font-weight: 700; fill: var(--orange); }
-    .ta-badge { opacity: 0; transform-box: fill-box; transform-origin: center; }
-    .ta-badge-att { animation: taAtt var(--dur) ease-out infinite; }
-    .ta-badge-enc { animation: taEnc var(--dur) ease-out infinite; }
-    /* attestation lands after the bridge connects and before the GPU work moves (chip departs at 34%) */
-    @keyframes taAtt { 0%, 26% { opacity: 0; transform: scale(.7); } 31% { opacity: 1; transform: scale(1.08); } 34%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; transform: scale(1); } }
-    @keyframes taEnc { 0%, 46% { opacity: 0; transform: scale(.7); } 51% { opacity: 1; transform: scale(1.08); } 54%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; transform: scale(1); } }
-    @keyframes taChip {
-      0%, 34%  { transform: translateX(0); opacity: 1; }
-      52%, 92% { transform: translateX(272px); opacity: 1; }
-      96%      { transform: translateX(272px); opacity: 0; }
-      97%      { transform: translateX(0); opacity: 0; }
-      100%     { transform: translateX(0); opacity: 1; }
-    }
-    @keyframes taBridge     { 0%, 18% { stroke-dashoffset: 94; opacity: 1; } 30%, 92% { stroke-dashoffset: 0; opacity: 1; } 97%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-    @keyframes taFadeBridge { 0%, 24% { opacity: 0; } 32%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
-    @keyframes taGhost      { 0%, 36% { opacity: 0; } 46%, 92% { opacity: 1; } 97%, 100% { opacity: 0; } }
-    @keyframes taPackets    { 0%, 54% { opacity: 0; } 58%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
-    @keyframes taNode       { 0%, 50% { stroke-width: 1.5; } 56%, 92% { stroke-width: 3; } 100% { stroke-width: 1.5; } }
-    @keyframes taPkR { from { transform: translateX(0); } to { transform: translateX(86px); } }
-    @keyframes taPkL { from { transform: translateX(0); } to { transform: translateX(-86px); } }
-
-    .ta-steps { list-style: none; display: flex; flex-direction: column; gap: 12px; }
-    .ta-step {
-      display: flex; align-items: flex-start; gap: 14px;
-      font-size: 17px; font-weight: 500; line-height: 1.45; color: var(--ink);
-      padding: 14px 16px; border-radius: var(--r); border: 1px solid transparent;
-      opacity: .35;
-    }
-    .ta-step span {
-      flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
-      display: grid; place-items: center; font-size: 13px; font-weight: 700;
-      background: var(--orange); color: #fff;
-    }
-    .ta-s1 { animation: taS1 var(--dur) ease-in-out infinite; }
-    .ta-s2 { animation: taS2 var(--dur) ease-in-out infinite; }
-    .ta-s3 { animation: taS3 var(--dur) ease-in-out infinite; }
-    @keyframes taS1 { 0%, 16% { opacity: 1; background: var(--orange-l); border-color: var(--orange-b); } 20%, 96% { opacity: .35; background: transparent; border-color: transparent; } 100% { opacity: 1; background: var(--orange-l); border-color: var(--orange-b); } }
-    @keyframes taS2 { 0%, 16% { opacity: .35; background: transparent; border-color: transparent; } 20%, 48% { opacity: 1; background: var(--orange-l); border-color: var(--orange-b); } 52%, 100% { opacity: .35; background: transparent; border-color: transparent; } }
-    @keyframes taS3 { 0%, 48% { opacity: .35; background: transparent; border-color: transparent; } 52%, 94% { opacity: 1; background: var(--orange-l); border-color: var(--orange-b); } 98%, 100% { opacity: .35; background: transparent; border-color: transparent; } }
-
-    .ta-pills { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
-    .ta-pills li {
-      font-size: 15px; font-weight: 600; color: var(--ink);
-      padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--white);
-    }
-    .ta-pills li::before { content: '\2713'; color: var(--orange); font-weight: 800; margin-right: 8px; }
-
-    @media (max-width: 900px) {
-      .ta { grid-template-columns: 1fr; gap: 24px; }
-    }
-    @media (max-width: 600px) {
-      /* the SVG shrinks ~2x on phones, so scale its text up to stay legible */
-      .ta-svg text { font-size: 20px; }
-      .ta-svg .ta-svc text { font-size: 15px; }
-      .ta-svg .ta-zone { font-size: 17px; letter-spacing: .4px; }
-      .ta-svg .ta-zone-sub { font-size: 12px; }
-      .ta-svg .ta-cap { font-size: 18px; }
-      .ta-svg .ta-blabel { font-size: 15px; }
-      .ta-svg .ta-badge text { font-size: 14px; }
-      .ta-step { font-size: 16px; padding: 10px 12px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .ta-svg *, .ta-step { animation: none !important; }
-      .ta-chip { transform: translateX(272px); }
-      .ta-bridge { stroke-dashoffset: 0; }
-      .ta-svg .ta-blabel, .ta-ghost, .ta-badge { opacity: 1; }
-      .ta-step { opacity: 1; }
-    }
-
-    @media (max-width: 768px) {
-      /* General layout */
-      /* Nav: logo + CTA on top, links on a second, swipeable row */
-      .topnav { padding: 0 20px; height: auto; flex-wrap: wrap; }
-      .tn-logo { height: var(--nav-h); }
-      .tn-cta { margin-left: auto; }
-      .tn-links {
-        order: 3; flex-basis: 100%; gap: 0; margin: 0 -20px 0 -5px; padding-bottom: 8px;
-        overflow-x: auto; scrollbar-width: none;
-      }
-      .tn-links::-webkit-scrollbar { display: none; }
-      .tn-links a { font-size: 13.5px; padding: 6px 5px; }
-      section[id] { scroll-margin-top: 40px; } /* clear the taller two-row nav on anchor jumps */
-      .sec, .sec-tint { padding: 48px 24px; }
-      .two-up { grid-template-columns: 1fr; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .cta-grid { grid-template-columns: 1fr; }
-      .about-grid { grid-template-columns: 1fr; }
-      .blogs-grid { grid-template-columns: 1fr; }
-      .prob-bridge { flex-direction: column; }
-      .bridge-arrow { transform: rotate(90deg); padding: 4px 0; align-self: center; }
-      .foot { padding: 20px 24px; }
-
-      /* Home page */
-      .home-page .main { grid-template-columns: 1fr; overflow: visible; }
-      .col-left { padding: 36px 20px 28px; border-right: none; border-bottom: 1px solid var(--line); }
-      .col-right { padding: 28px 20px 32px; gap: 20px; }
-      .home-page h1 { letter-spacing: -1.5px; margin-bottom: 14px; }
-      .hero-label { margin-bottom: 14px; }
-      .hero-sub { margin-bottom: 24px; max-width: 100%; }
-        .home-page footer { padding: 14px 20px; flex-direction: column; align-items: flex-start; gap: 4px; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/site.css" />
 </head>
 <body>
 
 <nav class="topnav">
-  <a href="#solution" class="tn-logo">
+  <a href="./" class="tn-logo">
     <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
       <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
       <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
@@ -634,19 +62,19 @@
   </a>
   <div class="tn-links">
 
-    <a href="#technology">Technology</a>
-    <a href="#faq">FAQ</a>
-    <a href="#pricing">Pricing</a>
-    <a href="#blogs">Blogs</a>
-    <a href="#about">About</a>
+    <a href="./" aria-current="page">Home</a>
+    <a href="technology/">Technology</a>
+    <a href="faq/">FAQ</a>
+    <a href="pricing/">Pricing</a>
+    <a href="blogs/">Blogs</a>
+    <a href="about/">About</a>
 
   </div>
-  <div class="tn-cta"><a href="#about">Get in touch &rarr;</a></div>
+  <div class="tn-cta"><a href="about/">Get in touch &rarr;</a></div>
 </nav>
 
 <main>
 
-  <!-- Page: Home -->
   <div class="page home-page" id="solution">
     <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
       <div class="ticker-track" aria-hidden="true">
@@ -734,7 +162,7 @@
     </div>
 
     <footer>
-      <a href="#solution" class="footer-logo">
+      <a href="./" class="footer-logo">
         <svg height="20" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;opacity:.45">
           <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
           <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
@@ -745,314 +173,6 @@
     </footer>
   </div>
 
-  <!-- Page: Technology -->
-  <div class="page">
-    <section class="sec" id="technology">
-      <span class="label">Technology</span>
-      <h1 class="hero-s">GPU-Bridge</h1>
-      <p class="ta-lede">Use our GPUs without moving your app.</p>
-
-      <div class="ta">
-        <svg class="ta-svg" viewBox="0 0 640 300" role="img" aria-labelledby="ta-title">
-          <title id="ta-title">Animation: your app container stays in your cloud, connected to storage, network, databases and other services. GPU-Bridge links it to an encrypted, confidential GPU VM from Cloudexe or your own providers. The VM is verified by attestation, then only the GPU work moves across.</title>
-
-          <!-- your cloud -->
-          <text class="ta-zone" x="8" y="20">Your cloud</text>
-          <rect class="ta-panel" x="8" y="32" width="292" height="260" rx="10"/>
-          <g class="ta-svc">
-            <rect x="18" y="70" width="124" height="36" rx="6"/><text x="80" y="88">Storage</text>
-            <rect x="18" y="118" width="124" height="36" rx="6"/><text x="80" y="136">Network</text>
-            <rect x="18" y="166" width="124" height="36" rx="6"/><text x="80" y="184">Database</text>
-            <rect x="18" y="214" width="124" height="36" rx="6"/><text x="80" y="232">Other services</text>
-          </g>
-          <path class="ta-wire" d="M142 88H160M142 136H160M142 184H160M142 232H160"/>
-          <rect class="ta-pod" x="160" y="70" width="126" height="180" rx="8"/>
-          <text class="ta-cap" x="223" y="86">Your app<tspan x="223" dy="1.25em">container</tspan></text>
-          <rect class="ta-ghost" x="170" y="135" width="106" height="50" rx="6"/>
-
-          <!-- cloudexe -->
-          <text class="ta-zone ta-zone-cx" x="340" y="20">Cloudexe and/or your own GPUs</text>
-          <rect class="ta-panel ta-panel-cx" x="340" y="32" width="292" height="260" rx="10"/>
-          <rect class="ta-node" x="380" y="70" width="230" height="180" rx="8"/>
-          <text class="ta-cap" x="495" y="96">Confidential VM</text>
-          <!-- lock seal on the VM corner -->
-          <g class="ta-seal">
-            <circle cx="380" cy="70" r="14"/>
-            <path class="ta-seal-shackle" d="M375.5 69V66.5a4.5 4.5 0 0 1 9 0V69"/>
-            <rect class="ta-seal-body" x="373" y="68.5" width="14" height="10" rx="2"/>
-          </g>
-          <!-- trust badges -->
-          <g class="ta-badge ta-badge-att">
-            <rect x="392" y="206" width="100" height="28" rx="14"/>
-            <text x="442" y="220">&#10003; Attested</text>
-          </g>
-          <g class="ta-badge ta-badge-enc">
-            <rect x="500" y="206" width="100" height="28" rx="14"/>
-            <text x="550" y="220">&#10003; Encrypted</text>
-          </g>
-
-          <!-- bridge -->
-          <path class="ta-bridge" d="M286 160H380"/>
-          <text class="ta-blabel" x="333" y="146">GPU-Bridge</text>
-          <g class="ta-packets">
-            <circle class="ta-pk ta-pk-1" cx="290" cy="160" r="4"/>
-            <circle class="ta-pk ta-pk-2" cx="376" cy="160" r="4"/>
-          </g>
-
-          <!-- the GPU work -->
-          <g class="ta-chip">
-            <rect x="170" y="135" width="106" height="50" rx="6"/>
-            <text x="223" y="160">GPU work</text>
-          </g>
-        </svg>
-
-        <ol class="ta-steps">
-          <li class="ta-step ta-s1"><span>1</span>Your app lives in your cloud, tied to its services.</li>
-          <li class="ta-step ta-s2"><span>2</span>GPU-Bridge links it to a confidential VM, verified by attestation.</li>
-          <li class="ta-step ta-s3"><span>3</span>GPU work runs encrypted on our GPUs. Everything else stays put.</li>
-        </ol>
-      </div>
-
-      <ul class="ta-pills">
-        <li>No code changes</li>
-        <li>Encrypted, attested VMs</li>
-      </ul>
-    </section>
-  </div>
-
-  <!-- Page: FAQ -->
-  <div class="page">
-    <section class="sec-tint" id="faq">
-      <span class="label">FAQ</span>
-      <h1 class="hero-s">Frequently asked questions</h1>
-      <div class="faq-accordion">
-
-        <details class="faq-item">
-          <summary>
-            Who is Cloudexe for?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <ul class="faq-bullets">
-              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>If you are spending meaningfully on <strong>Azure, AWS, or GCP GPU instances</strong> and want to reduce cost — or need GPU compute outside the hyperscaler while keeping workloads and data entirely within your own VPC — <strong>this is for you.</strong></span></li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            What kind of workloads are supported?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>Most GPU-heavy workloads work out of the box — LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling, and scientific computation.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            Is this secure?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <ul class="faq-bullets">
-              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>GPU access is over an <strong>encrypted SSL connection</strong>. Only outbound connections from your infrastructure — no inbound ports required.</span></li>
-              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>Your containers keep running inside your VPC. <strong>No data leaves your private network</strong> — only compute cycles move to the GPU.</span></li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            How do you handle dependencies on internal private resources?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>Your containers are still running inside your VPC — only the compute happens outside. Nothing needs to change in your ACL or networking rules. Your dependencies stay private and accessible as if the GPU is local to your infrastructure.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            Is there a performance penalty?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <ul class="faq-bullets">
-              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span><strong>Launch time</strong>: a one-time increase of a few seconds to a minute, as the GPU attaches and initializes.</span></li>
-              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span><strong>Per-call latency</strong>: a few milliseconds per API call your application serves.</span></li>
-            </ul>
-            <div class="faq-callout">
-              <span class="faq-callout-dot"></span>
-              <p>For <strong>long-running and batch applications</strong>, these are non-issues. Launch delay amortizes over the workload lifetime, and per-call overhead is negligible next to actual GPU compute time.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            What happens to my data?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>Your data is <strong>loaded directly into GPU VRAM</strong> and never stored outside your VPC. When your workload exits, GPU memory is <strong>wiped clean</strong>. Data residency requirements are naturally satisfied — nothing persists beyond the lifecycle of your job.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            What about compliance?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>We are <strong>SOC 2 Type II compliant</strong>. For additional requirements (HIPAA, PCI-DSS, FedRAMP, GDPR, or sector-specific frameworks), reach out at <a href="mailto:info@cloudexe.tech">info@cloudexe.tech</a> and we will walk you through how GPU-Bridge fits into your compliance posture.</p>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            How much work is a POC?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>Very little. Copy our launcher binary inside your container and launch your workload command via it — the rest is automatic.</p>
-            <div class="faq-callout">
-              <span class="faq-callout-dot"></span>
-              <p>We've completed a full integration in <strong>as little as 15 minutes.</strong> Our team stays hands-on through your POC to make sure you hit value fast.</p>
-            </div>
-          </div>
-        </details>
-
-        <details class="faq-item">
-          <summary>
-            How mature is this product?
-            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </summary>
-          <div class="faq-body">
-            <p>The GPU-Bridge technology is proven. The same tech stack is actively used by world-class universities for research workloads. You are getting battle-tested GPU virtualization technology applied to your private infrastructure.</p>
-          </div>
-        </details>
-
-      </div>
-    </section>
-  </div>
-  <!-- Page: Pricing -->
-  <div class="page">
-    <section class="sec-tint" id="pricing">
-      <span class="label">Pricing</span>
-      <h1 class="hero-s">Pricing</h1>
-      <p class="page-intro">Indicative rates per GPU. Final pricing depends on commitment term and volume.</p>
-
-      <div class="pricing-grid">
-        <div class="card pricing-card">
-          <div class="pricing-hd">
-            <div class="pricing-type">Indicative pricing</div>
-            <div class="pricing-desc">Starting rates per GPU-hour.</div>
-          </div>
-          <div class="pricing-rows">
-            <div class="pricing-row">
-              <div><div class="gpu-name">H100</div><div class="gpu-spec">80 GB HBM3</div></div>
-              <div class="price-val"><span class="price-from">from</span> $3.05<span class="price-unit">/GPU-hr</span></div>
-            </div>
-            <div class="pricing-row">
-              <div><div class="gpu-name">H200</div><div class="gpu-spec">141 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $3.50<span class="price-unit">/GPU-hr</span></div>
-            </div>
-            <div class="pricing-row">
-              <div><div class="gpu-name">B200</div><div class="gpu-spec">192 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $5.00<span class="price-unit">/GPU-hr</span></div>
-            </div>
-            <div class="pricing-row">
-              <div><div class="gpu-name">B300</div><div class="gpu-spec">288 GB HBM3e</div></div>
-              <div class="price-val"><span class="price-from">from</span> $6.00<span class="price-unit">/GPU-hr</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card pricing-card cta-card-flex">
-          <div>
-            <div class="pricing-hd">
-              <div class="pricing-type">Reservations &amp; Enterprise</div>
-              <div class="pricing-desc">Lower rates for longer commitments and larger accounts.</div>
-            </div>
-            <div class="ent-bullets">
-              <div class="ent-bullet"><span class="dot dot-anchor"></span><span class="ent-bullet-text">Long-term GPU reservations at significantly reduced rates</span></div>
-              <div class="ent-bullet"><span class="dot dot-anchor"></span><span class="ent-bullet-text">Volume discounts for large teams and high-consumption accounts</span></div>
-              <div class="ent-bullet"><span class="dot dot-anchor"></span><span class="ent-bullet-text">Custom SLAs and dedicated support for enterprise deployments</span></div>
-            </div>
-          </div>
-          <div class="ent-cta">
-            <a href="#about" class="btn btn-primary btn-sm">Get in touch</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- Page: Blogs -->
-  <div class="page">
-    <section class="sec" id="blogs">
-      <span class="label">Blogs</span>
-      <h1 class="hero-s">What we're thinking about</h1>
-      <p class="page-intro">Notes on inference infrastructure, confidential computing, and the economics of compute placement.</p>
-      <div class="blogs-grid">
-        <a class="card blog-card" href="https://makaranddharmapurikar.substack.com/p/trust-only-when-you-cant-verify" target="_blank" rel="noopener">
-          <div class="blog-meta">Sep 29, 2026 &middot; Makarand Dharmapurikar</div>
-          <h3>Trust Only When You Can't Verify</h3>
-          <p>Trust, But Verify was good advice during the cold war. What does it mean today, when AI handles our most valuable data?</p>
-          <div class="read-more">Read on Substack &rarr;</div>
-        </a>
-        <a class="card blog-card" href="https://makaranddharmapurikar.substack.com/p/decisions-outlive-their-reasons" target="_blank" rel="noopener">
-          <div class="blog-meta">Sep 10, 2026 &middot; Makarand Dharmapurikar</div>
-          <h3>Decisions outlive their reasons</h3>
-          <p>Inference infrastructure improves every few weeks, in unpredictable ways. Institutional workflows change over years.</p>
-          <div class="read-more">Read on Substack &rarr;</div>
-        </a>
-      </div>
-    </section>
-  </div>
-
-  <!-- Page: About -->
-  <div class="page">
-    <section class="sec-tint" id="about">
-      <span class="label">About us</span>
-      <h1 class="hero-s">Built by the people who built the GPUs</h1>
-      <div class="about-grid">
-        <div class="card">
-          <h3>Who we are</h3>
-          <p>We are a startup based in Silicon Valley. The founding team led iconic GPU programs at <strong>NVIDIA</strong>, <strong>Intel</strong>, and <strong>Google</strong> &mdash; shipping the first CUDA GPU, the first ARC GPU, and the core tech behind Google Stadia (cloud gaming platform).</p>
-        </div>
-        <div class="card">
-          <h3>Our investors</h3>
-          <p><strong>Engineering Capital</strong></p>
-          <img class="investor-logo" src="https://images.squarespace-cdn.com/content/v1/602fe8eef3f6185d8768e787/1619484854465-4HYD8PML6WHXW3KPLKP4/Artboard+1.png" alt="Engineering Capital logo" loading="lazy" />
-        </div>
-        <div class="card">
-          <h3>Get in touch</h3>
-          <p>To schedule a demo, <a href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">book time with us</a>.</p>
-          <p>Or send us an email at <a href="mailto:info@cloudexe.tech">info@cloudexe.tech</a>.</p>
-          <p>Read our <a href="privacy.html">privacy policy</a>.</p>
-        </div>
-        <div class="card about-team">
-          <h3>Team</h3>
-          <div class="team-list">
-            <div class="team-member">
-              <div class="name">Makarand Dharmapurikar</div>
-              <div class="role">Founder/CEO</div>
-              <a class="linkedin" href="https://www.linkedin.com/in/makarand-dharmapurikar-384771/" target="_blank" rel="noopener">LinkedIn</a>
-            </div>
-            <div class="team-member">
-              <div class="name">Siddharth Swarup</div>
-              <div class="role">COO</div>
-              <a class="linkedin" href="https://www.linkedin.com/in/siddharth-swarup-290471/" target="_blank" rel="noopener">LinkedIn</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </div>
-
-
 </main>
 
 <dialog class="video-modal" id="demo-modal" aria-label="Cloudexe demo video">
@@ -1060,6 +180,14 @@
   <video id="demo-video" controls playsinline preload="none" src="images/migrating-hyperscaler.mp4"></video>
 </dialog>
 
+<script>
+// Old single-page links (cloudexe.tech/#faq etc.) now live on their own pages.
+(function () {
+  var moved = ['technology', 'faq', 'pricing', 'blogs', 'about'];
+  var h = location.hash.slice(1);
+  if (moved.indexOf(h) !== -1) location.replace(h + '/');
+})();
+</script>
 
 <script>
 (function () {

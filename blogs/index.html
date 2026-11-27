@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog: inference infrastructure and confidential computing | Cloudexe</title>
+  <meta name="description" content="Notes from Cloudexe on inference infrastructure, confidential computing, and the economics of compute placement." />
+  <link rel="canonical" href="https://cloudexe.tech/blogs/" />
+  <!-- Open Graph / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cloudexe.tech/blogs/" />
+  <meta property="og:title" content="Blog: inference infrastructure and confidential computing | Cloudexe" />
+  <meta property="og:description" content="Notes from Cloudexe on inference infrastructure, confidential computing, and the economics of compute placement." />
+  <meta property="og:image" content="https://cloudexe.tech/images/og-image.png" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Blog: inference infrastructure and confidential computing | Cloudexe" />
+  <meta name="twitter:description" content="Notes from Cloudexe on inference infrastructure, confidential computing, and the economics of compute placement." />
+  <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cloudexe.tech/#org",
+      "name": "Cloudexe",
+      "legalName": "Cloudexe Inc.",
+      "url": "https://cloudexe.tech/",
+      "logo": "https://cloudexe.tech/images/logo.png",
+      "email": "hello@cloudexe.tech",
+      "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
+    }
+  ]
+}
+  </script>
+  <link rel="icon" type="image/x-icon" href="../images/logo.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/site.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../" class="tn-logo">
+    <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
+      <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
+      <path fill="#F26419" d="m112,220.28c-29.46,0-57.15-11.47-77.98-32.3C13.19,167.15,1.72,139.46,1.72,110h27.71c0,22.05,8.59,42.79,24.18,58.38,15.59,15.59,36.33,24.18,58.38,24.18s42.79-8.59,58.38-24.18c15.59-15.59,24.18-36.33,24.18-58.38s-8.59-42.79-24.18-58.38c-15.6-15.59-36.33-24.18-58.38-24.18V-.28c29.46,0,57.15,11.47,77.98,32.3,20.83,20.83,32.3,48.52,32.3,77.98s-11.47,57.15-32.3,77.98c-20.83,20.83-48.52,32.3-77.98,32.3Z"/>
+    </svg>
+    <span class="tn-logo-name">Cloudexe</span>
+  </a>
+  <div class="tn-links">
+
+    <a href="../">Home</a>
+    <a href="../technology/">Technology</a>
+    <a href="../faq/">FAQ</a>
+    <a href="../pricing/">Pricing</a>
+    <a href="../blogs/" aria-current="page">Blogs</a>
+    <a href="../about/">About</a>
+
+  </div>
+  <div class="tn-cta"><a href="../about/">Get in touch &rarr;</a></div>
+</nav>
+
+<main>
+
+  <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
+    <div class="ticker-track" aria-hidden="true">
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+    </div>
+  </div>
+  <div class="page">
+    <section class="sec" id="blogs">
+      <span class="label">Blogs</span>
+      <h1 class="hero-s">What we're thinking about</h1>
+      <p class="page-intro">Notes on inference infrastructure, confidential computing, and the economics of compute placement.</p>
+      <div class="blogs-grid">
+        <a class="card blog-card" href="https://makaranddharmapurikar.substack.com/p/trust-only-when-you-cant-verify" target="_blank" rel="noopener">
+          <div class="blog-meta">Sep 29, 2026 &middot; Makarand Dharmapurikar</div>
+          <h3>Trust Only When You Can't Verify</h3>
+          <p>Trust, But Verify was good advice during the cold war. What does it mean today, when AI handles our most valuable data?</p>
+          <div class="read-more">Read on Substack &rarr;</div>
+        </a>
+        <a class="card blog-card" href="https://makaranddharmapurikar.substack.com/p/decisions-outlive-their-reasons" target="_blank" rel="noopener">
+          <div class="blog-meta">Sep 10, 2026 &middot; Makarand Dharmapurikar</div>
+          <h3>Decisions outlive their reasons</h3>
+          <p>Inference infrastructure improves every few weeks, in unpredictable ways. Institutional workflows change over years.</p>
+          <div class="read-more">Read on Substack &rarr;</div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+</main>
+
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+// Demo video: preload="none" so nothing downloads until the visitor asks for it.
+(function () {
+  const modal = document.getElementById('demo-modal');
+  const video = document.getElementById('demo-video');
+  document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
+    modal.showModal();
+    video.play().catch(() => {});
+  }));
+  document.getElementById('demo-close').addEventListener('click', () => modal.close());
+  // Clicking the backdrop (outside the video) closes too.
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', () => video.pause());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU-Bridge: use external GPUs from your AWS, GCP or Azure VPC | Cloudexe</title>
+  <meta name="description" content="GPU-Bridge links your app container in AWS, GCP or Azure to an encrypted, attested confidential-computing GPU VM. Only GPU work moves; your app, data and services stay in your cloud. No code changes." />
+  <link rel="canonical" href="https://cloudexe.tech/technology/" />
+  <!-- Open Graph / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cloudexe.tech/technology/" />
+  <meta property="og:title" content="GPU-Bridge: use external GPUs from your AWS, GCP or Azure VPC | Cloudexe" />
+  <meta property="og:description" content="GPU-Bridge links your app container in AWS, GCP or Azure to an encrypted, attested confidential-computing GPU VM. Only GPU work moves; your app, data and services stay in your cloud. No code changes." />
+  <meta property="og:image" content="https://cloudexe.tech/images/og-image.png" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GPU-Bridge: use external GPUs from your AWS, GCP or Azure VPC | Cloudexe" />
+  <meta name="twitter:description" content="GPU-Bridge links your app container in AWS, GCP or Azure to an encrypted, attested confidential-computing GPU VM. Only GPU work moves; your app, data and services stay in your cloud. No code changes." />
+  <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cloudexe.tech/#org",
+      "name": "Cloudexe",
+      "legalName": "Cloudexe Inc.",
+      "url": "https://cloudexe.tech/",
+      "logo": "https://cloudexe.tech/images/logo.png",
+      "email": "hello@cloudexe.tech",
+      "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
+    }
+  ]
+}
+  </script>
+  <link rel="icon" type="image/x-icon" href="../images/logo.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/site.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../" class="tn-logo">
+    <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
+      <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
+      <path fill="#F26419" d="m112,220.28c-29.46,0-57.15-11.47-77.98-32.3C13.19,167.15,1.72,139.46,1.72,110h27.71c0,22.05,8.59,42.79,24.18,58.38,15.59,15.59,36.33,24.18,58.38,24.18s42.79-8.59,58.38-24.18c15.59-15.59,24.18-36.33,24.18-58.38s-8.59-42.79-24.18-58.38c-15.6-15.59-36.33-24.18-58.38-24.18V-.28c29.46,0,57.15,11.47,77.98,32.3,20.83,20.83,32.3,48.52,32.3,77.98s-11.47,57.15-32.3,77.98c-20.83,20.83-48.52,32.3-77.98,32.3Z"/>
+    </svg>
+    <span class="tn-logo-name">Cloudexe</span>
+  </a>
+  <div class="tn-links">
+
+    <a href="../">Home</a>
+    <a href="../technology/" aria-current="page">Technology</a>
+    <a href="../faq/">FAQ</a>
+    <a href="../pricing/">Pricing</a>
+    <a href="../blogs/">Blogs</a>
+    <a href="../about/">About</a>
+
+  </div>
+  <div class="tn-cta"><a href="../about/">Get in touch &rarr;</a></div>
+</nav>
+
+<main>
+
+  <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
+    <div class="ticker-track" aria-hidden="true">
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+    </div>
+  </div>
+  <div class="page">
+    <section class="sec" id="technology">
+      <span class="label">Technology</span>
+      <h1 class="hero-s">GPU-Bridge</h1>
+      <p class="ta-lede">Use our GPUs without moving your app.</p>
+
+      <div class="ta">
+        <svg class="ta-svg" viewBox="0 0 640 300" role="img" aria-labelledby="ta-title">
+          <title id="ta-title">Animation: your app container stays in your cloud, connected to storage, network, databases and other services. GPU-Bridge links it to an encrypted, confidential GPU VM from Cloudexe or your own providers. The VM is verified by attestation, then only the GPU work moves across.</title>
+
+          <!-- your cloud -->
+          <text class="ta-zone" x="8" y="20">Your cloud</text>
+          <rect class="ta-panel" x="8" y="32" width="292" height="260" rx="10"/>
+          <g class="ta-svc">
+            <rect x="18" y="70" width="124" height="36" rx="6"/><text x="80" y="88">Storage</text>
+            <rect x="18" y="118" width="124" height="36" rx="6"/><text x="80" y="136">Network</text>
+            <rect x="18" y="166" width="124" height="36" rx="6"/><text x="80" y="184">Database</text>
+            <rect x="18" y="214" width="124" height="36" rx="6"/><text x="80" y="232">Other services</text>
+          </g>
+          <path class="ta-wire" d="M142 88H160M142 136H160M142 184H160M142 232H160"/>
+          <rect class="ta-pod" x="160" y="70" width="126" height="180" rx="8"/>
+          <text class="ta-cap" x="223" y="86">Your app<tspan x="223" dy="1.25em">container</tspan></text>
+          <rect class="ta-ghost" x="170" y="135" width="106" height="50" rx="6"/>
+
+          <!-- cloudexe -->
+          <text class="ta-zone ta-zone-cx" x="340" y="20">Cloudexe and/or your own GPUs</text>
+          <rect class="ta-panel ta-panel-cx" x="340" y="32" width="292" height="260" rx="10"/>
+          <rect class="ta-node" x="380" y="70" width="230" height="180" rx="8"/>
+          <text class="ta-cap" x="495" y="96">Confidential VM</text>
+          <!-- lock seal on the VM corner -->
+          <g class="ta-seal">
+            <circle cx="380" cy="70" r="14"/>
+            <path class="ta-seal-shackle" d="M375.5 69V66.5a4.5 4.5 0 0 1 9 0V69"/>
+            <rect class="ta-seal-body" x="373" y="68.5" width="14" height="10" rx="2"/>
+          </g>
+          <!-- trust badges -->
+          <g class="ta-badge ta-badge-att">
+            <rect x="392" y="206" width="100" height="28" rx="14"/>
+            <text x="442" y="220">&#10003; Attested</text>
+          </g>
+          <g class="ta-badge ta-badge-enc">
+            <rect x="500" y="206" width="100" height="28" rx="14"/>
+            <text x="550" y="220">&#10003; Encrypted</text>
+          </g>
+
+          <!-- bridge -->
+          <path class="ta-bridge" d="M286 160H380"/>
+          <text class="ta-blabel" x="333" y="146">GPU-Bridge</text>
+          <g class="ta-packets">
+            <circle class="ta-pk ta-pk-1" cx="290" cy="160" r="4"/>
+            <circle class="ta-pk ta-pk-2" cx="376" cy="160" r="4"/>
+          </g>
+
+          <!-- the GPU work -->
+          <g class="ta-chip">
+            <rect x="170" y="135" width="106" height="50" rx="6"/>
+            <text x="223" y="160">GPU work</text>
+          </g>
+        </svg>
+
+        <ol class="ta-steps">
+          <li class="ta-step ta-s1"><span>1</span>Your app lives in your cloud, tied to its services.</li>
+          <li class="ta-step ta-s2"><span>2</span>GPU-Bridge links it to a confidential VM, verified by attestation.</li>
+          <li class="ta-step ta-s3"><span>3</span>GPU work runs encrypted on our GPUs. Everything else stays put.</li>
+        </ol>
+      </div>
+
+      <ul class="ta-pills">
+        <li>No code changes</li>
+        <li>Encrypted, attested VMs</li>
+      </ul>
+    </section>
+  </div>
+
+</main>
+
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+// Demo video: preload="none" so nothing downloads until the visitor asks for it.
+(function () {
+  const modal = document.getElementById('demo-modal');
+  const video = document.getElementById('demo-video');
+  document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
+    modal.showModal();
+    video.play().catch(() => {});
+  }));
+  document.getElementById('demo-close').addEventListener('click', () => modal.close());
+  // Clicking the backdrop (outside the video) closes too.
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', () => video.pause());
+})();
+</script>
+</body>
+</html>

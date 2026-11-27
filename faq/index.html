@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAQ: running Cloudexe GPUs with AWS, GCP and Azure | Cloudexe</title>
+  <meta name="description" content="Answers on security, data handling, compliance (SOC 2 Type II), performance overhead, supported workloads and POC effort for using Cloudexe GPUs from your AWS, GCP or Azure environment." />
+  <link rel="canonical" href="https://cloudexe.tech/faq/" />
+  <!-- Open Graph / LinkedIn -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://cloudexe.tech/faq/" />
+  <meta property="og:title" content="FAQ: running Cloudexe GPUs with AWS, GCP and Azure | Cloudexe" />
+  <meta property="og:description" content="Answers on security, data handling, compliance (SOC 2 Type II), performance overhead, supported workloads and POC effort for using Cloudexe GPUs from your AWS, GCP or Azure environment." />
+  <meta property="og:image" content="https://cloudexe.tech/images/og-image.png" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FAQ: running Cloudexe GPUs with AWS, GCP and Azure | Cloudexe" />
+  <meta name="twitter:description" content="Answers on security, data handling, compliance (SOC 2 Type II), performance overhead, supported workloads and POC effort for using Cloudexe GPUs from your AWS, GCP or Azure environment." />
+  <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cloudexe.tech/#org",
+      "name": "Cloudexe",
+      "legalName": "Cloudexe Inc.",
+      "url": "https://cloudexe.tech/",
+      "logo": "https://cloudexe.tech/images/logo.png",
+      "email": "hello@cloudexe.tech",
+      "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://cloudexe.tech/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who is Cloudexe for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Teams spending meaningfully on Azure, AWS or GCP GPU instances who want to reduce cost, or who need GPU compute beyond what their hyperscaler can provide, while keeping workloads and data entirely within their own VPC."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What kind of workloads are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most GPU-heavy workloads work out of the box: LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling and scientific computation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this secure?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "GPU access is over an encrypted SSL connection. Only outbound connections from your infrastructure are used, with no inbound ports required. Your containers keep running inside your VPC and no data leaves your private network; only compute cycles move to the GPU."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do you handle dependencies on internal private resources?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your containers still run inside your VPC; only the compute happens outside. Nothing needs to change in your ACL or networking rules, and your dependencies stay private and accessible as if the GPU were local."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a performance penalty?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is a one-time launch delay of a few seconds to a minute while the GPU attaches and initializes, and a few milliseconds of latency per API call. For long-running and batch workloads these are negligible next to GPU compute time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to my data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Data is loaded directly into GPU VRAM and never stored outside your VPC. When the workload exits, GPU memory is wiped, so nothing persists beyond the lifecycle of your job."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What about compliance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cloudexe is SOC 2 Type II compliant. For HIPAA, PCI-DSS, FedRAMP, GDPR or sector-specific requirements, contact info@cloudexe.tech."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much work is a POC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Very little. Copy the Cloudexe launcher binary into your container and launch your workload command through it. Full integrations have been completed in as little as 15 minutes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How mature is this product?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The GPU-Bridge technology is proven and actively used by world-class universities for research workloads."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <link rel="icon" type="image/x-icon" href="../images/logo.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/site.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../" class="tn-logo">
+    <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
+      <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
+      <path fill="#F26419" d="m112,220.28c-29.46,0-57.15-11.47-77.98-32.3C13.19,167.15,1.72,139.46,1.72,110h27.71c0,22.05,8.59,42.79,24.18,58.38,15.59,15.59,36.33,24.18,58.38,24.18s42.79-8.59,58.38-24.18c15.59-15.59,24.18-36.33,24.18-58.38s-8.59-42.79-24.18-58.38c-15.6-15.59-36.33-24.18-58.38-24.18V-.28c29.46,0,57.15,11.47,77.98,32.3,20.83,20.83,32.3,48.52,32.3,77.98s-11.47,57.15-32.3,77.98c-20.83,20.83-48.52,32.3-77.98,32.3Z"/>
+    </svg>
+    <span class="tn-logo-name">Cloudexe</span>
+  </a>
+  <div class="tn-links">
+
+    <a href="../">Home</a>
+    <a href="../technology/">Technology</a>
+    <a href="../faq/" aria-current="page">FAQ</a>
+    <a href="../pricing/">Pricing</a>
+    <a href="../blogs/">Blogs</a>
+    <a href="../about/">About</a>
+
+  </div>
+  <div class="tn-cta"><a href="../about/">Get in touch &rarr;</a></div>
+</nav>
+
+<main>
+
+  <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
+    <div class="ticker-track" aria-hidden="true">
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+    </div>
+  </div>
+  <div class="page">
+    <section class="sec-tint" id="faq">
+      <span class="label">FAQ</span>
+      <h1 class="hero-s">Frequently asked questions</h1>
+      <div class="faq-accordion">
+
+        <details class="faq-item">
+          <summary>
+            Who is Cloudexe for?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <ul class="faq-bullets">
+              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>If you are spending meaningfully on <strong>Azure, AWS, or GCP GPU instances</strong> and want to reduce cost — or need GPU compute outside the hyperscaler while keeping workloads and data entirely within your own VPC — <strong>this is for you.</strong></span></li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            What kind of workloads are supported?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>Most GPU-heavy workloads work out of the box — LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling, and scientific computation.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            Is this secure?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <ul class="faq-bullets">
+              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>GPU access is over an <strong>encrypted SSL connection</strong>. Only outbound connections from your infrastructure — no inbound ports required.</span></li>
+              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span>Your containers keep running inside your VPC. <strong>No data leaves your private network</strong> — only compute cycles move to the GPU.</span></li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            How do you handle dependencies on internal private resources?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>Your containers are still running inside your VPC — only the compute happens outside. Nothing needs to change in your ACL or networking rules. Your dependencies stay private and accessible as if the GPU is local to your infrastructure.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            Is there a performance penalty?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <ul class="faq-bullets">
+              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span><strong>Launch time</strong>: a one-time increase of a few seconds to a minute, as the GPU attaches and initializes.</span></li>
+              <li class="faq-bullet"><span class="faq-bullet-dot"></span><span><strong>Per-call latency</strong>: a few milliseconds per API call your application serves.</span></li>
+            </ul>
+            <div class="faq-callout">
+              <span class="faq-callout-dot"></span>
+              <p>For <strong>long-running and batch applications</strong>, these are non-issues. Launch delay amortizes over the workload lifetime, and per-call overhead is negligible next to actual GPU compute time.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            What happens to my data?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>Your data is <strong>loaded directly into GPU VRAM</strong> and never stored outside your VPC. When your workload exits, GPU memory is <strong>wiped clean</strong>. Data residency requirements are naturally satisfied — nothing persists beyond the lifecycle of your job.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            What about compliance?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>We are <strong>SOC 2 Type II compliant</strong>. For additional requirements (HIPAA, PCI-DSS, FedRAMP, GDPR, or sector-specific frameworks), reach out at <a href="mailto:info@cloudexe.tech">info@cloudexe.tech</a> and we will walk you through how GPU-Bridge fits into your compliance posture.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            How much work is a POC?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>Very little. Copy our launcher binary inside your container and launch your workload command via it — the rest is automatic.</p>
+            <div class="faq-callout">
+              <span class="faq-callout-dot"></span>
+              <p>We've completed a full integration in <strong>as little as 15 minutes.</strong> Our team stays hands-on through your POC to make sure you hit value fast.</p>
+            </div>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            How mature is this product?
+            <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </summary>
+          <div class="faq-body">
+            <p>The GPU-Bridge technology is proven. The same tech stack is actively used by world-class universities for research workloads. You are getting battle-tested GPU virtualization technology applied to your private infrastructure.</p>
+          </div>
+        </details>
+
+      </div>
+    </section>
+  </div>
+
+</main>
+
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+// Demo video: preload="none" so nothing downloads until the visitor asks for it.
+(function () {
+  const modal = document.getElementById('demo-modal');
+  const video = document.getElementById('demo-video');
+  document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
+    modal.showModal();
+    video.play().catch(() => {});
+  }));
+  document.getElementById('demo-close').addEventListener('click', () => modal.close());
+  // Clicking the backdrop (outside the video) closes too.
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', () => video.pause());
+})();
+</script>
+</body>
+</html>
