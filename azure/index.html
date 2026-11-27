@@ -146,6 +146,14 @@
       },
       {
         "@type": "Question",
+        "name": "Can I buy Cloudexe through Azure Marketplace?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not yet: our Azure Marketplace listing is coming soon. Until then, you can buy directly from Cloudexe, or through AWS Marketplace if you also have an AWS account."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Can I use Cloudexe alongside GPUs I already have in Azure?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -388,6 +396,7 @@ args:
         </table>
       </div>
       <p>Azure bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small next to the savings on GPU-hours.</p>
+      <p>Azure Marketplace: <strong>coming soon</strong>. Until then, buy directly from Cloudexe.</p>
     </section>
 
     <section id="faq" class="faq">
@@ -419,6 +428,9 @@ args:
 
       <h3>What about Azure egress charges?</h3>
       <p>Azure bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings.</p>
+
+      <h3>Can I buy Cloudexe through Azure Marketplace?</h3>
+      <p>Not yet: our Azure Marketplace listing is <strong>coming soon</strong>. Until then, you can buy directly from Cloudexe, or through <a href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">AWS Marketplace</a> if you also have an AWS account.</p>
 
       <h3>Can I use Cloudexe alongside GPUs I already have in Azure?</h3>
       <p>Yes. Red Hat ran Cloudexe GPUs next to its own GPUs in the same OpenShift cluster, to run llm-d inference and benchmarking scenarios without rearchitecting.</p>

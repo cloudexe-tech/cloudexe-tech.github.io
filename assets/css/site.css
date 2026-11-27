@@ -540,3 +540,9 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--white); co
 
 /* Current page in top nav */
 .tn-links a[aria-current="page"] { color: rgba(255,255,255,.88); }
+
+/* Second hero chip (AWS Marketplace) */
+.hero-trust + .hero-trust { margin-top: 10px; }
+.hero-trust-mp { padding-left: 16px; }
+.ent-bullet-text a { color: var(--orange); font-weight: 600; text-decoration: none; }
+.ent-bullet-text a:hover { text-decoration: underline; }

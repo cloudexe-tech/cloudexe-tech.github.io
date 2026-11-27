@@ -1,0 +1,69 @@
+/* Cloud-specific pages (/aws/, /gcp/, /azure/): long-form article on top of site.css */
+.cloud-article { max-width: 860px; }
+.cloud-article .crumbs { font-size: 11.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--mid); margin-bottom: 16px; }
+.cloud-article .crumbs a { color: var(--mid); text-decoration: none; }
+.cloud-article .crumbs a:hover { color: var(--orange); }
+.cloud-article h1 {
+  font-size: clamp(32px, 4vw, 44px); font-weight: 700;
+  letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 24px;
+}
+.cloud-article h2 { font-size: 27px; font-weight: 700; letter-spacing: -.6px; line-height: 1.25; margin: 56px 0 14px; }
+.cloud-article h3 { font-size: 18px; font-weight: 600; color: var(--ink); margin: 28px 0 6px; }
+.cloud-article p, .cloud-article li { font-size: 17px; color: var(--mid); line-height: 1.7; }
+.cloud-article p { margin-bottom: 14px; }
+.cloud-article strong { color: var(--ink); font-weight: 600; }
+.cloud-article ul, .cloud-article ol { padding-left: 22px; margin-bottom: 14px; }
+.cloud-article li { margin-bottom: 8px; }
+.cloud-article a { color: var(--orange); text-underline-offset: 2px; }
+.cloud-article .lead { font-size: 19.5px; color: var(--ink); font-weight: 500; }
+
+.cloud-article .cta {
+  display: inline-flex; align-items: center; margin: 8px 12px 8px 0;
+  font-size: 16px; font-weight: 600; color: #fff; text-decoration: none;
+  background: var(--orange); border: 1.5px solid var(--orange); border-radius: var(--r);
+  padding: 10px 24px; box-shadow: 0 1px 4px rgba(242,100,25,.28);
+  transition: background .14s, transform .14s;
+}
+.cloud-article .cta:hover { background: #D9580F; border-color: #D9580F; transform: translateY(-1px); }
+.cloud-article .cta.secondary { color: var(--ink); background: transparent; border-color: var(--line); box-shadow: none; }
+.cloud-article .cta.secondary:hover { background: var(--bg); border-color: #C2BEB7; }
+
+.cloud-article .table-wrap { overflow-x: auto; margin: 18px 0 22px; border: 1px solid var(--line); border-radius: var(--r); background: var(--white); }
+.cloud-article table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cloud-article th, .cloud-article td { text-align: left; vertical-align: top; padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--mid); line-height: 1.5; }
+.cloud-article tr:last-child > * { border-bottom: none; }
+.cloud-article thead th { color: var(--ink); font-weight: 600; background: var(--bg); }
+.cloud-article tbody th { color: var(--ink); font-weight: 600; }
+.cloud-article td.us, .cloud-article th.us { background: var(--orange-l); color: var(--ink); }
+
+.cloud-article pre {
+  background: var(--ink); color: #F3F1EC; border-radius: var(--r);
+  padding: 16px 18px; overflow-x: auto; font-size: 13.5px; line-height: 1.55; margin: 12px 0;
+}
+.cloud-article code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+.cloud-article :not(pre) > code { background: var(--bg); border: 1px solid var(--line); color: var(--ink); padding: 1px 6px; border-radius: 5px; }
+
+.cloud-article blockquote {
+  margin: 20px 0; padding: 18px 22px; border-left: 3px solid var(--orange);
+  background: var(--orange-l); border-radius: 0 var(--r) var(--r) 0;
+}
+.cloud-article blockquote p { color: #5C2A0C; margin-bottom: 10px; }
+.cloud-article blockquote footer { color: #7A3A12; font-size: 15px; font-weight: 600; }
+
+.cloud-article figure { margin: 24px 0; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+.cloud-article figure svg { width: 100%; height: auto; display: block; }
+.cloud-article figcaption { color: var(--dim); font-size: 14px; margin-top: 10px; }
+.cloud-article video { display: block; width: 100%; border-radius: var(--r); border: 1px solid var(--line); background: #000; margin: 12px 0 20px; aspect-ratio: 16 / 9; object-fit: contain; }
+.cloud-article ol.steps > li { margin-bottom: 14px; }
+.cloud-article .faq h3 { margin-top: 26px; }
+.cloud-article .final {
+  margin-top: 64px; padding: 28px 28px 20px; border: 1.5px solid var(--line);
+  border-radius: 12px; background: var(--white);
+}
+.cloud-article .final h2 { margin-top: 0; }
+
+@media (max-width: 768px) {
+  .cloud-article h2 { font-size: 23px; margin-top: 44px; }
+  .cloud-article p, .cloud-article li { font-size: 16px; }
+  .cloud-article .lead { font-size: 17.5px; }
+}

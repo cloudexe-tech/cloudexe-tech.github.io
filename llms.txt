@@ -9,6 +9,7 @@
 - Works with Kubernetes (EKS, GKE, AKS). Integration is a one-line PodSpec change, or running your workload command through the Cloudexe launcher binary. Full integrations have been completed in as little as 15 minutes.
 - Security: GPUs run in confidential-computing VMs that are encrypted and verified by attestation. Connections are encrypted and outbound-only from your infrastructure (no inbound ports). Data is loaded directly into GPU VRAM, never stored outside your VPC, and GPU memory is wiped when the workload exits.
 - Compliance: SOC 2 Type II certified.
+- Available on AWS Marketplace (https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge): buy with your AWS account and pay through your AWS bill. Google Cloud Marketplace and Azure Marketplace listings are coming soon; buy directly in the meantime.
 - Buyback of underutilized GPUs.
 - Supported workloads: LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling and scientific computing.
 - Performance: one-time attach delay of a few seconds to a minute at launch; a few milliseconds per API call. Negligible for long-running and batch workloads.
