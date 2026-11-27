@@ -3,19 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloudexe: GPUs available</title>
-  <meta name="description" content="We pool world's GPU supply in a virtual cluster that transparently plugs into your existing infrastructure. No migration, unlimited elasticity." />
+  <title>GPUs inside your AWS, GCP &amp; Azure, no migration | Cloudexe</title>
+  <meta name="description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
   <!-- Open Graph / LinkedIn -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://cloudexe.tech/" />
-  <meta property="og:title" content="Cloudexe — Bring GPUs when and where you need them" />
-  <meta property="og:description" content="We pool world's GPU supply in a virtual cluster that transparently plugs into your existing infrastructure. No migration, unlimited elasticity." />
+  <meta property="og:title" content="Cloudexe — GPUs inside your AWS, GCP &amp; Azure, no migration" />
+  <meta property="og:description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
   <meta property="og:image" content="https://cloudexe.tech/images/og-image.png" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Cloudexe — Bring GPUs when and where you need them" />
-  <meta name="twitter:description" content="We pool world's GPU supply in a virtual cluster that transparently plugs into your existing infrastructure. No migration, unlimited elasticity." />
+  <meta name="twitter:title" content="Cloudexe — GPUs inside your AWS, GCP &amp; Azure, no migration" />
+  <meta name="twitter:description" content="Can't get GPU capacity in AWS, GCP or Azure? Cloudexe plugs H100, H200, B200 and B300 GPUs into your existing cloud and Kubernetes with a one-line PodSpec change. No migration." />
   <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png" />
+  <link rel="canonical" href="https://cloudexe.tech/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://cloudexe.tech/#org",
+        "name": "Cloudexe",
+        "legalName": "Cloudexe Inc.",
+        "url": "https://cloudexe.tech/",
+        "logo": "https://cloudexe.tech/images/logo.png",
+        "email": "hello@cloudexe.tech",
+        "description": "Cloudexe provides NVIDIA (Blackwell, Hopper) and AMD Instinct GPUs that plug into your existing AWS, GCP or Azure infrastructure without migration. SOC 2 Type II certified."
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://cloudexe.tech/#website",
+        "url": "https://cloudexe.tech/",
+        "name": "Cloudexe",
+        "publisher": { "@id": "https://cloudexe.tech/#org" }
+      },
+      {
+        "@type": "Service",
+        "@id": "https://cloudexe.tech/#gpu-bridge",
+        "name": "Cloudexe GPU-Bridge",
+        "serviceType": "GPU cloud capacity for AWS, GCP and Azure",
+        "provider": { "@id": "https://cloudexe.tech/#org" },
+        "areaServed": "US",
+        "description": "Use Cloudexe GPUs from your existing AWS, GCP or Azure environment when you can't get GPU capacity or quota there. Your app containers stay in your VPC; only GPU work runs on encrypted, attested confidential-computing GPU VMs. Integration is a one-line Kubernetes PodSpec change, with no data migration, API integration or workflow changes.",
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Indicative GPU pricing (starting rates per GPU-hour)",
+          "itemListElement": [
+            { "@type": "Offer", "name": "NVIDIA H100 80 GB HBM3", "price": "3.05", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "3.05", "priceCurrency": "USD", "unitText": "GPU-hour" } },
+            { "@type": "Offer", "name": "NVIDIA H200 141 GB HBM3e", "price": "3.50", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "3.50", "priceCurrency": "USD", "unitText": "GPU-hour" } },
+            { "@type": "Offer", "name": "NVIDIA B200 192 GB HBM3e", "price": "5.00", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "5.00", "priceCurrency": "USD", "unitText": "GPU-hour" } },
+            { "@type": "Offer", "name": "NVIDIA B300 288 GB HBM3e", "price": "6.00", "priceCurrency": "USD", "priceSpecification": { "@type": "UnitPriceSpecification", "price": "6.00", "priceCurrency": "USD", "unitText": "GPU-hour" } }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://cloudexe.tech/#faq",
+        "mainEntity": [
+          { "@type": "Question", "name": "Who is Cloudexe for?", "acceptedAnswer": { "@type": "Answer", "text": "Teams spending meaningfully on Azure, AWS or GCP GPU instances who want to reduce cost, or who need GPU compute beyond what their hyperscaler can provide, while keeping workloads and data entirely within their own VPC." } },
+          { "@type": "Question", "name": "What kind of workloads are supported?", "acceptedAnswer": { "@type": "Answer", "text": "Most GPU-heavy workloads work out of the box: LLM training, fine-tuning, inference, multi-modal AI, classic ML, statistical modeling and scientific computation." } },
+          { "@type": "Question", "name": "Is this secure?", "acceptedAnswer": { "@type": "Answer", "text": "GPU access is over an encrypted SSL connection. Only outbound connections from your infrastructure are used, with no inbound ports required. Your containers keep running inside your VPC and no data leaves your private network; only compute cycles move to the GPU." } },
+          { "@type": "Question", "name": "How do you handle dependencies on internal private resources?", "acceptedAnswer": { "@type": "Answer", "text": "Your containers still run inside your VPC; only the compute happens outside. Nothing needs to change in your ACL or networking rules, and your dependencies stay private and accessible as if the GPU were local." } },
+          { "@type": "Question", "name": "Is there a performance penalty?", "acceptedAnswer": { "@type": "Answer", "text": "There is a one-time launch delay of a few seconds to a minute while the GPU attaches and initializes, and a few milliseconds of latency per API call. For long-running and batch workloads these are negligible next to GPU compute time." } },
+          { "@type": "Question", "name": "What happens to my data?", "acceptedAnswer": { "@type": "Answer", "text": "Data is loaded directly into GPU VRAM and never stored outside your VPC. When the workload exits, GPU memory is wiped, so nothing persists beyond the lifecycle of your job." } },
+          { "@type": "Question", "name": "What about compliance?", "acceptedAnswer": { "@type": "Answer", "text": "Cloudexe is SOC 2 Type II compliant. For HIPAA, PCI-DSS, FedRAMP, GDPR or sector-specific requirements, contact info@cloudexe.tech." } },
+          { "@type": "Question", "name": "How much work is a POC?", "acceptedAnswer": { "@type": "Answer", "text": "Very little. Copy the Cloudexe launcher binary into your container and launch your workload command through it. Full integrations have been completed in as little as 15 minutes." } },
+          { "@type": "Question", "name": "How mature is this product?", "acceptedAnswer": { "@type": "Answer", "text": "The GPU-Bridge technology is proven and actively used by world-class universities for research workloads." } }
+        ]
+      }
+    ]
+  }
+  </script>
   <link rel="icon" type="image/x-icon" href="/images/logo.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -589,12 +648,12 @@
 
   <!-- Page: Home -->
   <div class="page home-page" id="solution">
-    <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time">
+    <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
       <div class="ticker-track" aria-hidden="true">
-        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
-        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
-        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
-        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+        <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
       </div>
     </div>
     <div class="main">
@@ -606,7 +665,7 @@
         <h1>We provide GPUs inside your cloud environment</h1>
 
         <p class="hero-sub">We <b>have</b> GPUs - Blackwells, Hoppers, AMD Instinct.</p>
-        <p class="hero-sub">The GPUs connect to your <b>existing</b> infrastructure in AWS/GCP.</p>
+        <p class="hero-sub">The GPUs connect to your <b>existing</b> infrastructure in AWS, GCP and Azure.</p>
         <p class="hero-sub">We offer <b>buyback</b> of underutilized GPUs.</p>
         <p class="hero-sub">Our GPUs are secured by <b>Confidential Computing</b> hardware encryption.</p>
 
