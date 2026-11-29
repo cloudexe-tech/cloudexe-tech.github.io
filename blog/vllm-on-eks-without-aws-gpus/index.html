@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How we ran vLLM on EKS Without AWS GPUs | Cloudexe</title>
+  <meta name="description" content="A customer ran vLLM on EKS but could not get AWS GPUs. How we attached confidential H200s from outside AWS, with no migration and 99-101% of local throughput." />
+  <link rel="canonical" href="https://cloudexe.tech/blog/vllm-on-eks-without-aws-gpus/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://cloudexe.tech/blog/vllm-on-eks-without-aws-gpus/" />
+  <meta property="og:title" content="How we ran vLLM on EKS Without AWS GPUs" />
+  <meta property="og:description" content="A customer ran vLLM on EKS but could not get AWS GPUs. How we attached confidential H200s from outside AWS, with no migration and 99-101% of local throughput." />
+  <meta property="og:image" content="https://cloudexe.tech/images/blog/vllm-eks-setup.png" />
+  <meta property="article:published_time" content="2026-11-28" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How we ran vLLM on EKS Without AWS GPUs" />
+  <meta name="twitter:description" content="A customer ran vLLM on EKS but could not get AWS GPUs. How we attached confidential H200s from outside AWS, with no migration and 99-101% of local throughput." />
+  <meta name="twitter:image" content="https://cloudexe.tech/images/blog/vllm-eks-setup.png" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "How we ran vLLM on EKS Without AWS GPUs",
+  "description": "A customer ran vLLM on EKS but could not get AWS GPUs. How we attached confidential H200s from outside AWS, with no migration and 99-101% of local throughput.",
+  "datePublished": "2026-11-28",
+  "author": {
+    "@type": "Person",
+    "name": "Makarand Dharmapurikar",
+    "jobTitle": "Founder/CEO, Cloudexe"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Cloudexe",
+    "url": "https://cloudexe.tech/",
+    "logo": "https://cloudexe.tech/images/logo.png"
+  },
+  "mainEntityOfPage": "https://cloudexe.tech/blog/vllm-on-eks-without-aws-gpus/",
+  "image": [
+    "https://cloudexe.tech/images/blog/vllm-eks-setup.png",
+    "https://cloudexe.tech/images/blog/vllm-eks-request-path.png"
+  ],
+  "about": [
+    "vLLM",
+    "Amazon EKS",
+    "GPU availability on AWS",
+    "Confidential computing"
+  ]
+}
+  </script>
+  <link rel="icon" type="image/x-icon" href="../../images/logo.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../assets/css/site.css" />
+  <link rel="stylesheet" href="../../assets/css/cloud.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="../../" class="tn-logo">
+    <svg height="22" viewBox="0 0 224.5 220" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#F26419" d="m147.83,110c0,9.9-4.01,18.85-10.5,25.34-6.48,6.48-15.44,10.5-25.34,10.5s-18.85-4.01-25.34-10.5c-6.48-6.48-10.5-15.44-10.5-25.34s4.01-18.85,10.5-25.34c6.48-6.48,15.44-10.5,25.34-10.5s18.85,4.01,25.34,10.5c6.48,6.48,10.5,15.44,10.5,25.34Z"/>
+      <path fill="#F26419" d="m112,183.32c-19.58,0-38-7.63-51.84-21.48-13.85-13.85-21.47-32.26-21.47-51.84s7.63-38,21.47-51.85c13.85-13.85,32.26-21.47,51.84-21.47s38,7.63,51.84,21.47l-18.54,18.54c-8.9-8.9-20.72-13.8-33.31-13.8s-24.41,4.9-33.3,13.8c-8.9,8.9-13.8,20.72-13.8,33.3s4.9,24.41,13.8,33.3c8.9,8.9,20.72,13.8,33.3,13.8s24.41-4.9,33.3-13.79l18.54,18.54c-13.85,13.85-32.26,21.48-51.85,21.48Z"/>
+      <path fill="#F26419" d="m112,220.28c-29.46,0-57.15-11.47-77.98-32.3C13.19,167.15,1.72,139.46,1.72,110h27.71c0,22.05,8.59,42.79,24.18,58.38,15.59,15.59,36.33,24.18,58.38,24.18s42.79-8.59,58.38-24.18c15.59-15.59,24.18-36.33,24.18-58.38s-8.59-42.79-24.18-58.38c-15.6-15.59-36.33-24.18-58.38-24.18V-.28c29.46,0,57.15,11.47,77.98,32.3,20.83,20.83,32.3,48.52,32.3,77.98s-11.47,57.15-32.3,77.98c-20.83,20.83-48.52,32.3-77.98,32.3Z"/>
+    </svg>
+    <span class="tn-logo-name">Cloudexe</span>
+  </a>
+  <div class="tn-links">
+
+    <a href="../../">Home</a>
+    <a href="../../technology/">Technology</a>
+    <a href="../../aws/">AWS</a>
+    <a href="../../gcp/">GCP</a>
+    <a href="../../azure/">Azure</a>
+    <a href="../../faq/">FAQ</a>
+    <a href="../../pricing/">Pricing</a>
+    <a href="../../blogs/" aria-current="page">Blogs</a>
+    <a href="../../about/">About</a>
+
+  </div>
+  <div class="tn-cta"><a href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Get in touch &rarr;</a></div>
+</nav>
+
+<main>
+
+  <div class="ticker" role="marquee" aria-label="B300s available - US based - $6/hr (standard), $5/hr (buyback-enabled), $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time">
+    <div class="ticker-track" aria-hidden="true">
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+      <span class="ticker-item"><b>B300s available</b> - US based - $6/hr (standard) . $5/hr (buyback-enabled) . $6.50/hr (pluggable in AWS/GCP/Azure) - 2 year term - 2 weeks lead time</span>
+    </div>
+  </div>
+  <div class="page">
+    <section class="sec cloud-article">
+      <p class="crumbs"><a href="../../">Cloudexe</a> / <a href="../../blogs/">Blog</a></p>
+      <article>
+      <h1>How we ran vLLM on EKS Without AWS GPUs</h1>
+      <p class="post-meta">Nov 28, 2026 &middot; Makarand Dharmapurikar</p>
+      <p class="lead">How we solved GPU availability issues in AWS without leaving AWS.</p>
+      <p>A customer came to us with a problem many AWS teams have. They could not get GPUs in AWS when they needed them. When they could get them, the cost was high. This had been going on for a while.</p>
+      <p>They ran vLLM on EKS. They wanted to keep doing that. They needed a different source of GPUs.</p>
+      <p>This post is a high-level overview. We will cover the filesystem, security, Kubernetes scheduling, benchmarks and other parts in separate, detailed posts later.</p>
+      <p>There is a demo video at <a href="../../">cloudexe.tech</a>. It is from a different setup (with Red Hat OpenShift on AWS) but shows the concept working the same way.</p>
+      <h2>Why moving was hard</h2>
+      <p>The usual answer is to move the workload to a GPU cloud such as CoreWeave. The customer looked at it. It was a big lift.</p>
+      <ul>
+      <li><strong>Private weights.</strong> The model weights were their own. About 90 GB.</li>
+      <li><strong>Custom vLLM.</strong> They ran a modified build of vLLM. A lot of their IP was in those changes and in the weights.</li>
+      <li><strong>Security review.</strong> Approving a new provider to hold that IP would take weeks on its own.</li>
+      <li><strong>Dependencies.</strong> The application was not standalone. It needed the rest of AWS. In particular EKS, IAM and the audit trail.</li>
+      </ul>
+      <p>Moving the GPU work meant moving or rebuilding all of that as well.</p>
+      <h2>What kept them in AWS</h2>
+      <p>We looked at what tied the customer to AWS. It was the software and the operations around it. The container images, the deployment pipeline, the IAM roles, the Kubernetes networking, the logs. The GPU hardware was the one part they had no attachment to.</p>
+      <p>So we asked a simple question. Can we separate the two? Keep the software and operations in AWS. Get the GPU from somewhere else.</p>
+      <p>That is why we at Cloudexe built GPU Bridge.</p>
+      <h2>The setup</h2>
+      <p>The GPU nodes came from our fleet, outside AWS. Each one was a VM with a single H200 GPU.</p>
+      <p>On the EKS side, the vLLM pod ran on an ordinary CPU node. We used <code>m5.xlarge</code>. Each pod connected to one GPU node outside. One pod, one GPU node. We kept N GPU nodes in reserve for this customer.</p>
+      <p>To Kubernetes, the pod was a normal vLLM pod. The model ran on the GPU node.</p>
+      <figure><img src="../../images/blog/vllm-eks-setup.png" width="1344" height="400" alt="Diagram: Software stays in AWS; the GPU comes from outside. A vLLM pod on a CPU node in AWS EKS connects over an encrypted tunnel to a GPU node, a confidential VM outside AWS." loading="lazy" /></figure>
+      <h2>Trusting the GPU node</h2>
+      <p>The weights and the custom vLLM build would run on hardware the customer did not own. That was their main concern. We suggested ways to address it.</p>
+      <ul>
+      <li><strong>Confidential computing.</strong> The GPU VM used AMD SEV-SNP on the CPU side and the confidential computing mode of the Hopper GPU. CPU memory, GPU memory and PCIe transactions are all encrypted. The host cannot read them. That includes us.</li>
+      <li><strong>No permanent writeable media.</strong> The VM has no disk to write to. It boots an immutable Linux kernel and nothing else. Nothing from a session stays on the machine.</li>
+      <li><strong>Attestation.</strong> This configuration is attested. The attestation report is signed by an encryption key baked into the hardware. The customer can verify what is running before sending anything to it. We helped the customer create a reference CVM to compare attestation reports against.</li>
+      <li>There were no inbound ports to be opened to customer&#8217;s VPC.</li>
+      </ul>
+      <p>This gave the customer the comfort they needed to go ahead.</p>
+      <h2>The connection</h2>
+      <p>The pod opens an outbound, encrypted connection to its GPU node. The link from the VM cluster to the Internet was a 10 Gbps commit with burst upto 40 Gbps, with a 2 ms round trip.</p>
+      <p>The encryption key pair is generated randomly for each session, on the AWS side. Only the public key travels through the GPU Bridge backend to the GPU node. The private key stays in the customer&#8217;s environment, in the system RAM of the GPU Bridge shim.</p>
+      <h2>Software and network come from the AWS container</h2>
+      <p>The GPU node brings the GPU and the kernel. Everything else comes from the pod.</p>
+      <p><strong>Software.</strong> The vLLM build, its patches and its Python environment stay in the customer&#8217;s container image. The GPU node does not store a copy. GPU Bridge mounts the container&#8217;s filesystem on the GPU node over the tunnel. Then it runs the vLLM process in a chroot of that filesystem. The process sees the same files it would see inside the pod.</p>
+      <p><strong>Outbound network.</strong> GPU Bridge adds a TAP device on the GPU node. All of the vLLM process&#8217;s traffic is routed through the TAP device and over the tunnel. It leaves from the pod. To the rest of AWS, the traffic comes from the pod.</p>
+      <p><strong>Inbound network.</strong> The vLLM serving port on the pod is tunneled through to the vLLM process on the GPU node. A request to the pod&#8217;s Kubernetes service reaches vLLM on the GPU node.</p>
+      <figure><img src="../../images/blog/vllm-eks-request-path.png" width="1344" height="444" alt="Diagram: Requests go through the tunnel; operations stay on EKS. (1) Client to EKS service, (2) to the vLLM pod and through the tunnel to vLLM on an H200 outside AWS, (3) token generation, (4) tokens return through the tunnel, (5) response to the EKS service, (6) logs, telemetry and IAM stay on EKS." loading="lazy" /></figure>
+      <ol>
+      <li>The request reaches the EKS service.</li>
+      <li>The request is forwarded through the tunnel to the remote vLLM process.</li>
+      <li>Token generation happens on the H200.</li>
+      <li>Generated tokens return through the tunnel.</li>
+      <li>The response reaches the Kubernetes service.</li>
+      <li>Logs, telemetry, IAM and the rest stay on the EKS side.</li>
+      </ol>
+      <h2>What stayed the same</h2>
+      <p>The customer changed nothing in how they ran the service.</p>
+      <ul>
+      <li>Deployment tooling and CI/CD.</li>
+      <li>IAM, Kubernetes networking and load balancing.</li>
+      <li>Logging, the audit trail and telemetry.</li>
+      </ul>
+      <h2>Performance</h2>
+      <p><strong>Loading weights.</strong> These numbers are for loading the ~90 GB of weights over the networked filesystem. They do not include vLLM startup. The load took up to about 2 minutes. On a restart it took less than a minute, because the Linux page cache already had the weights in DRAM. Otherwise it depended on network performance. Getting there took some effort. AWS networking puts a bandwidth limit on each flow. The limits are also not static. Throughput changed from one time to the next. GPU Bridge spreads the traffic across multiple flows and balances the load between them. With that, throughput was a steady 8 to 9 Gbps. The pods are designed to run for days at a time. Compared with that, the load time is noise.</p>
+      <p><strong>Inference.</strong> The 2 ms round trip is added to each inference call. Time to first token is in the hundreds of milliseconds. So the added latency is minor. Token throughput was between 99% and 101% of the baseline. The baseline was the same model on an H200 inside AWS. That is within the margin of error.</p>
+      <h2>Scheduling</h2>
+      <p>The Kubernetes scheduler had to know the state of the GPU fleet behind it. This took some work. We mapped each GPU node&#8217;s availability to a specific CPU node. When all N GPU nodes are busy, no more vLLM pods can be scheduled. New pods wait in Pending until a GPU node is free.</p>
+      <h2>Egress cost</h2>
+      <p>Each new GPU server needs one transfer of the weights out of AWS. After that, only requests and responses cross the link. Compared with the savings on GPU cost, the egress charge turned out to be noise.</p>
+      <h2>Failure handling</h2>
+      <p><strong>Dropouts.</strong> The two ends send keep-alive packets at a fixed interval. If the network drops, Kubernetes restarts the pod. Recovery uses the normal Kubernetes path.</p>
+      <p><strong>Graceful preemption.</strong> When Kubernetes stops the pod, the SIGTERM goes over the tunnel to the vLLM process on the GPU node. vLLM gets time to clean up its resources before it exits.</p>
+      <p><strong>Exit status.</strong> When the vLLM process exits, GPU Bridge passes its return code back to the pod. Kubernetes sees the same exit status it would see if vLLM had run inside the pod.</p>
+      <h2>How long it took</h2>
+      <p>The whole setup took a couple of days of work. On our side, our team. On the customer side, their Kubernetes DevOps lead, who knew the stack well. They had expected this to take far longer.</p>
+      <p>Attestation was the one step that needed more. We had to explain how it works and how to use the reference CVM. That took time and effort. It also needed willingness on the customer&#8217;s side.</p>
+      </article>
+
+      <div class="final">
+        <h2>Need GPUs in your EKS cluster?</h2>
+        <p>See how this works for your own workloads on <a href="../../aws/">Cloudexe on AWS</a>, or book a call to set up a POC.</p>
+        <p><a class="cta" href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Start a POC</a><a class="cta secondary" href="../../aws/">Cloudexe on AWS</a></p>
+      </div>
+      <p class="post-foot">Also published on <a href="https://makaranddharmapurikar.substack.com/p/how-we-ran-vllm-on-eks-without-aws" target="_blank" rel="noopener">Substack</a>, where you can subscribe for new posts.</p>
+    </section>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: .1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+})();
+
+// Demo video: preload="none" so nothing downloads until the visitor asks for it.
+(function () {
+  const modal = document.getElementById('demo-modal');
+  const video = document.getElementById('demo-video');
+  document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => {
+    modal.showModal();
+    video.play().catch(() => {});
+  }));
+  document.getElementById('demo-close').addEventListener('click', () => modal.close());
+  // Clicking the backdrop (outside the video) closes too.
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener('close', () => video.pause());
+})();
+</script>
+</body>
+</html>

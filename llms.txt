@@ -38,6 +38,7 @@
 - [FAQ](https://cloudexe.tech/faq/): security, data handling, compliance, performance, POC effort
 - [Pricing](https://cloudexe.tech/pricing/): per-GPU-hour rates for H100, H200, B200, B300
 - [About](https://cloudexe.tech/about/): team, investors, contact
+- [Case study: How we ran vLLM on EKS Without AWS GPUs](https://cloudexe.tech/blog/vllm-on-eks-without-aws-gpus/): a customer kept vLLM, its custom build and 90 GB private weights on EKS and attached confidential H200 GPUs from outside AWS
 - [Blog](https://cloudexe.tech/blogs/)
 - [Privacy policy](https://cloudexe.tech/privacy.html)
 - Contact: hello@cloudexe.tech

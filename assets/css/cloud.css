@@ -67,3 +67,8 @@
   .cloud-article p, .cloud-article li { font-size: 16px; }
   .cloud-article .lead { font-size: 17.5px; }
 }
+
+/* Blog posts */
+.cloud-article .post-meta { font-size: 12.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--dim); margin: -8px 0 20px; }
+.cloud-article figure img { display: block; width: 100%; height: auto; }
+.cloud-article .post-foot { margin-top: 24px; font-size: 15px; color: var(--dim); }
