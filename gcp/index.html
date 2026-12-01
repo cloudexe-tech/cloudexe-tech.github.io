@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can&#x27;t get H100s on Google Cloud? Add GPUs to GKE, no migration | Cloudexe</title>
-<meta name="description" content="GCP GPU quota denied or A3/A4 sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
+<title>Add H100 and Blackwell GPUs to Google Kubernetes Engine, no migration | Cloudexe</title>
+<meta name="description" content="Need more GPU capacity on Google Cloud? Cloudexe adds H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
 <link rel="canonical" href="https://cloudexe.tech/gcp/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cloudexe.tech/gcp/">
 <meta property="og:title" content="Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud">
-<meta property="og:description" content="GCP GPU quota denied or A3/A4 sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
+<meta property="og:description" content="Need more GPU capacity on Google Cloud? Cloudexe adds H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
 <meta property="og:image" content="https://cloudexe.tech/images/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud">
-<meta name="twitter:description" content="GCP GPU quota denied or A3/A4 sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
+<meta name="twitter:description" content="Need more GPU capacity on Google Cloud? Cloudexe adds H100, H200, B200 and B300 GPUs to your GKE pods. Your app, Cloud Storage and IAM stay in Google Cloud.">
 <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png">
 
 <script type="application/ld+json">
@@ -141,7 +141,7 @@
         "name": "What about Google Cloud egress charges?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings."
+          "text": "Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small relative to GPU compute time."
         }
       },
       {
@@ -232,33 +232,33 @@
   <article>
     <h1>Get H100 and Blackwell GPUs for your Google Cloud workloads without leaving Google Cloud</h1>
 
-    <p class="lead">If Google Cloud won't give you GPU quota or a region is sold out, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Google Kubernetes Engine (GKE). Your application, Cloud Storage data, IAM and Workload Identity bindings, and monitoring stay in your Google Cloud project. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
+    <p class="lead">When you need more GPU capacity than your quota or region has available, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Google Kubernetes Engine (GKE). Your application, Cloud Storage data, IAM and Workload Identity bindings, and monitoring stay in your Google Cloud project. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
 
     <p>Setup is one change to your pod spec: wrap the container's start command with the Cloudexe launcher and add an API key. No new cloud account, no data migration, no application code changes. GPUs attach in 5 to 30 seconds, and vLLM inference throughput measures within 1% of a local GPU.</p>
 
     <p><a class="cta" href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Start a POC</a><a class="cta secondary" href="#setup">See the setup steps</a></p>
 
     <section id="problem">
-      <h2>Why GPUs are hard to get on Google Cloud</h2>
-      <p>Most teams hit one of three walls when they need H100 or Blackwell GPUs on Google Cloud:</p>
+      <h2>Why GPU capacity takes planning</h2>
+      <p>GPU demand is high across the whole industry. When teams plan H100 or Blackwell capacity on Google Cloud, three things shape the timeline:</p>
       <ul>
-        <li><strong>Quota.</strong> GPU quota is set per region and per GPU type, and many projects start with little or none. Increase requests can take days or be denied.</li>
-        <li><strong>Capacity.</strong> Even with quota, A3 (H100), A3 Ultra (H200) and A4 (B200) VMs are often unavailable in the zone where your data and cluster live.</li>
-        <li><strong>Commitment.</strong> Guaranteed capacity means planning ahead. <a href="https://cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" rel="nofollow noopener">Dynamic Workload Scheduler calendar mode</a> shows GPU availability up to 60 days ahead and reserves 1 to 90 days, billed for the full reserved period. Flex-start mode waits until capacity frees up, so the start time is not guaranteed.</li>
+        <li><strong>Quota.</strong> GPU quota is set per region and per GPU type, and many projects start with little or none. Increases are reviewed case by case, which can take days.</li>
+        <li><strong>Capacity.</strong> With demand this high, A3 (H100), A3 Ultra (H200) and A4 (B200) VMs may not be available in the exact zone where your data and cluster live.</li>
+        <li><strong>Planning.</strong> Guaranteed capacity is planned ahead. <a href="https://cloud.google.com/compute/docs/instances/future-reservations-calendar-mode-overview" rel="nofollow noopener">Dynamic Workload Scheduler calendar mode</a> shows GPU availability up to 60 days ahead and reserves 1 to 90 days, billed for the full reserved period. Flex-start mode waits until capacity frees up, so the start time is not guaranteed.</li>
       </ul>
-      <p>The usual workaround is to move the GPU workload to a neocloud. That means a new account, copying data out of Cloud Storage, rebuilding networking, IAM and secrets, and a new security review. For a workload tied to Cloud Storage, Cloud SQL, Secret Manager or internal services, that&#x27;s weeks of work.</p>
+      <p>The common workaround is to move the GPU workload to a separate GPU cloud, away from Google Cloud. That means a new account, copying data out of Cloud Storage, rebuilding networking, IAM and secrets, and a new security review. For a workload tied to Cloud Storage, Cloud SQL, Secret Manager or internal services, that&#x27;s weeks of work.</p>
     </section>
 
     <section id="options">
-      <h2>Your options when Google Cloud has no GPUs</h2>
-      <p>Cloudexe is the only option that adds GPUs without moving the workload or reserving weeks ahead.</p>
+      <h2>Ways to get GPUs for your Google Cloud workloads</h2>
+      <p>Every option except a separate GPU cloud keeps your workload on Google Cloud. Cloudexe adds GPUs without moving the workload or reserving weeks ahead.</p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th></th><th>Google Cloud on-demand GPU VMs</th><th>Dynamic Workload Scheduler</th><th>Move to a neocloud</th><th class="us">Cloudexe</th></tr>
+            <tr><th></th><th>Google Cloud on-demand GPU VMs</th><th>Dynamic Workload Scheduler</th><th>Move to a separate GPU cloud</th><th class="us">Cloudexe</th></tr>
           </thead>
           <tbody>
-            <tr><th>Where your app runs</th><td>Google Cloud</td><td>Google Cloud</td><td>Neocloud</td><td class="us">Google Cloud (your GKE cluster)</td></tr>
+            <tr><th>Where your app runs</th><td>Google Cloud</td><td>Google Cloud</td><td>The GPU cloud</td><td class="us">Google Cloud (your GKE cluster)</td></tr>
             <tr><th>Data movement</th><td>None</td><td>None</td><td>Copy data out of Cloud Storage</td><td class="us">None; data streams to GPU memory only</td></tr>
             <tr><th>Changes to IAM, networking, secrets</th><td>None</td><td>None</td><td>Rebuild them</td><td class="us">None</td></tr>
             <tr><th>Time to first GPU</th><td>Depends on quota and zonal capacity</td><td>Flex-start: when capacity frees up. Calendar: book up to 60 days ahead</td><td>Weeks of migration work</td><td class="us">Minutes for in-stock GPUs (B300 reservations: 2 weeks); attach takes 5 to 30 s</td></tr>
@@ -267,7 +267,17 @@
           </tbody>
         </table>
       </div>
-      <p>Dynamic Workload Scheduler fits batch jobs that can wait for capacity, or a planned run booked weeks ahead. Cloudexe fits when you need GPUs now, for longer than 90 days, or alongside GPUs you already have.</p>
+      <p>Use Dynamic Workload Scheduler for batch jobs that can wait for capacity or runs booked weeks ahead, and Cloudexe when you need GPUs now, for longer than 90 days, or alongside the Google Cloud GPUs you already have.</p>
+    </section>
+
+    <section id="partner">
+      <h2>Built to keep your workloads on Google Cloud</h2>
+      <p>Cloudexe adds GPUs to Google Cloud. It doesn&#x27;t replace it. Everything except the GPU keeps running where it is today:</p>
+      <ul>
+        <li><strong>Your Google Cloud footprint stays put.</strong> Your GKE cluster, the Compute Engine nodes your pods run on, Cloud Storage, IAM, monitoring and network traffic stay in your Google Cloud project and on your Google Cloud bill.</li>
+        <li><strong>Bought through Google Cloud, soon.</strong> Our Google Cloud Marketplace listing is coming soon, so you&#x27;ll be able to buy Cloudexe through your Google Cloud billing account.</li>
+        <li><strong>A reason to grow on Google Cloud.</strong> When GPU capacity is the only thing holding a workload back, Cloudexe lets you keep building on Google Cloud instead of moving to a separate GPU cloud.</li>
+      </ul>
     </section>
 
     <section id="how-it-works">
@@ -403,7 +413,7 @@ args:
           </tbody>
         </table>
       </div>
-      <p>Google Cloud bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small next to the savings on GPU-hours.</p>
+      <p>Google Cloud bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small relative to GPU compute time.</p>
       <p>Google Cloud Marketplace: <strong>coming soon</strong>. Until then, buy directly from Cloudexe.</p>
     </section>
 
@@ -435,7 +445,7 @@ args:
       <p>About 10% more than our standalone rates. An H100 used from your Google Cloud cluster starts at about $3.36 per GPU-hour.</p>
 
       <h3>What about Google Cloud egress charges?</h3>
-      <p>Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings.</p>
+      <p>Google Cloud bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small relative to GPU compute time.</p>
 
       <h3>Can I buy Cloudexe through Google Cloud Marketplace?</h3>
       <p>Not yet: our Google Cloud Marketplace listing is <strong>coming soon</strong>. Until then, you can buy directly from Cloudexe, or through <a href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">AWS Marketplace</a> if you also have an AWS account.</p>

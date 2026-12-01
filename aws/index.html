@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Can&#x27;t get H100s on AWS? Add GPUs to EKS and ROSA, no migration | Cloudexe</title>
-<meta name="description" content="AWS GPU quota denied or capacity sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS.">
+<title>Add H100 and Blackwell GPUs to Amazon EKS and ROSA, no migration | Cloudexe</title>
+<meta name="description" content="Need more GPU capacity on AWS? Cloudexe adds H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS. No migration.">
 <link rel="canonical" href="https://cloudexe.tech/aws/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cloudexe.tech/aws/">
 <meta property="og:title" content="Get H100 and Blackwell GPUs for your AWS workloads without leaving AWS">
-<meta property="og:description" content="AWS GPU quota denied or capacity sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS.">
+<meta property="og:description" content="Need more GPU capacity on AWS? Cloudexe adds H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS. No migration.">
 <meta property="og:image" content="https://cloudexe.tech/images/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Get H100 and Blackwell GPUs for your AWS workloads without leaving AWS">
-<meta name="twitter:description" content="AWS GPU quota denied or capacity sold out? Cloudexe attaches H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS.">
+<meta name="twitter:description" content="Need more GPU capacity on AWS? Cloudexe adds H100, H200, B200 and B300 GPUs to your EKS or ROSA pods. Your app, S3 data and IAM stay in AWS. No migration.">
 <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png">
 
 <script type="application/ld+json">
@@ -141,7 +141,7 @@
         "name": "What about AWS egress charges?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "AWS bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings."
+          "text": "AWS bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small relative to GPU compute time."
         }
       },
       {
@@ -232,42 +232,53 @@
   <article>
     <h1>Get H100 and Blackwell GPUs for your AWS workloads without leaving AWS</h1>
 
-    <p class="lead">If AWS won't give you GPU quota or a region is sold out, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Amazon EKS or Red Hat OpenShift Service on AWS (ROSA). Your application, S3 data, IAM roles and monitoring stay in your AWS account. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
+    <p class="lead">When you need more GPU capacity than your quota or region has available, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Amazon EKS or Red Hat OpenShift Service on AWS (ROSA). Your application, S3 data, IAM roles and monitoring stay in your AWS account. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
 
     <p>Setup is one change to your pod spec: wrap the container's start command with the Cloudexe launcher and add an API key. No new cloud account, no data migration, no application code changes. GPUs attach in 5 to 30 seconds, and vLLM inference throughput measures within 1% of a local GPU.</p>
 
     <p><a class="cta" href="https://outlook.office.com/bookwithme/user/7cbd6dda13a8422a9ebed9c6300f6389@cloudexe.tech/meetingtype/KqPI6ntTA0aZLVUIrODaGA2?anonymous&amp;ismsaljsauthenabled&amp;ep=mCardFromTile" target="_blank" rel="noopener">Start a POC</a><a class="cta secondary" href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">Buy on AWS Marketplace</a><a class="cta secondary" href="#setup">See the setup steps</a></p>
 
     <section id="problem">
-      <h2>Why GPUs are hard to get on AWS</h2>
-      <p>Most teams hit one of three walls when they need H100 or Blackwell GPUs on AWS:</p>
+      <h2>Why GPU capacity takes planning</h2>
+      <p>GPU demand is high across the whole industry. When teams plan H100 or Blackwell capacity on AWS, three things shape the timeline:</p>
       <ul>
-        <li><strong>Quota.</strong> New accounts start with little or no GPU (P-instance) quota, and increase requests can take days or be denied.</li>
-        <li><strong>Capacity.</strong> Even with quota, p5 and p6 instances are often unavailable in the region and Availability Zone where your data and cluster live.</li>
-        <li><strong>Commitment.</strong> Guaranteed capacity means reserving ahead. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" rel="nofollow noopener">EC2 Capacity Blocks for ML</a> start up to 8 weeks out, last 1 day to 182 days, are paid up front, and instances are terminated when the block ends.</li>
+        <li><strong>Quota.</strong> New accounts start with little or no GPU (P-instance) quota, and increases are reviewed case by case, which can take days.</li>
+        <li><strong>Capacity.</strong> With demand this high, p5 and p6 instances may not be available in the exact region and Availability Zone where your data and cluster live.</li>
+        <li><strong>Planning.</strong> Guaranteed capacity is reserved ahead. <a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html" rel="nofollow noopener">EC2 Capacity Blocks for ML</a> start up to 8 weeks out, last 1 day to 182 days, are paid up front, and instances are terminated when the block ends.</li>
       </ul>
-      <p>The usual workaround is to move the GPU workload to a neocloud. That means a new account, copying data out of S3, rebuilding networking, IAM and secrets, and a new security review. For a workload tied to S3, RDS, Secrets Manager or internal services, that&#x27;s weeks of work.</p>
+      <p>The common workaround is to move the GPU workload to a separate GPU cloud, away from AWS. That means a new account, copying data out of S3, rebuilding networking, IAM and secrets, and a new security review. For a workload tied to S3, RDS, Secrets Manager or internal services, that&#x27;s weeks of work.</p>
     </section>
 
     <section id="options">
-      <h2>Your options when AWS has no GPUs</h2>
-      <p>Cloudexe is the only option that adds GPUs without moving the workload or reserving weeks ahead.</p>
+      <h2>Ways to get GPUs for your AWS workloads</h2>
+      <p>Every option except a separate GPU cloud keeps your workload on AWS. Cloudexe adds GPUs without moving the workload or reserving weeks ahead.</p>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th></th><th>AWS on-demand GPU instances</th><th>EC2 Capacity Blocks for ML</th><th>Move to a neocloud</th><th class="us">Cloudexe</th></tr>
+            <tr><th></th><th>AWS on-demand GPU instances</th><th>EC2 Capacity Blocks for ML</th><th>Move to a separate GPU cloud</th><th class="us">Cloudexe</th></tr>
           </thead>
           <tbody>
-            <tr><th>Where your app runs</th><td>AWS</td><td>AWS</td><td>Neocloud</td><td class="us">AWS (your EKS or ROSA cluster)</td></tr>
+            <tr><th>Where your app runs</th><td>AWS</td><td>AWS</td><td>The GPU cloud</td><td class="us">AWS (your EKS or ROSA cluster)</td></tr>
             <tr><th>Data movement</th><td>None</td><td>None</td><td>Copy data out of S3</td><td class="us">None; data streams to GPU memory only</td></tr>
             <tr><th>Changes to IAM, networking, secrets</th><td>None</td><td>None</td><td>Rebuild them</td><td class="us">None</td></tr>
             <tr><th>Time to first GPU</th><td>Depends on quota and regional capacity</td><td>Start up to 8 weeks out</td><td>Weeks of migration work</td><td class="us">Minutes for in-stock GPUs (B300 reservations: 2 weeks); attach takes 5 to 30 s</td></tr>
             <tr><th>Commitment</th><td>None, if capacity exists</td><td>Prepaid, 1 to 182 days</td><td>Usually a term contract</td><td class="us">Per GPU-hour; reservations optional</td></tr>
             <tr><th>Code changes</th><td>None</td><td>None</td><td>Often</td><td class="us">None; wrap the start command</td></tr>
+            <tr><th>Billed through your AWS account</th><td>Yes</td><td>Yes</td><td>No</td><td class="us">Yes, through AWS Marketplace</td></tr>
           </tbody>
         </table>
       </div>
-      <p>Capacity Blocks are a good fit for a short, planned training run that can start weeks from now. Cloudexe fits when you need GPUs now, for longer than a block, or alongside GPUs you already have.</p>
+      <p>Use Capacity Blocks for short, planned training runs that can start weeks from now, and Cloudexe when you need GPUs now, for longer than a block, or alongside the AWS GPUs you already have.</p>
+    </section>
+
+    <section id="partner">
+      <h2>Built to keep your workloads on AWS</h2>
+      <p>Cloudexe adds GPUs to AWS. It doesn&#x27;t replace it. Everything except the GPU keeps running where it is today:</p>
+      <ul>
+        <li><strong>Your AWS footprint stays put.</strong> Your Amazon EKS or ROSA cluster, the EC2 nodes your pods run on, S3, IAM, monitoring and data transfer stay in your AWS account and on your AWS bill.</li>
+        <li><strong>Bought through AWS.</strong> Cloudexe is listed in <a href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">AWS Marketplace</a>, so you can buy it with your AWS account and pay through your AWS bill.</li>
+        <li><strong>A reason to grow on AWS.</strong> When GPU capacity is the only thing holding a workload back, Cloudexe lets you keep building on AWS instead of moving to a separate GPU cloud.</li>
+      </ul>
     </section>
 
     <section id="how-it-works">
@@ -404,7 +415,7 @@ args:
           </tbody>
         </table>
       </div>
-      <p>AWS bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small next to the savings on GPU-hours.</p>
+      <p>AWS bills its normal data-transfer charges for traffic through the tunnel. For GPU workloads this is small relative to GPU compute time.</p>
       <p>You can also buy Cloudexe through <a href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">AWS Marketplace</a>, billed through your AWS account.</p>
     </section>
 
@@ -436,7 +447,7 @@ args:
       <p>About 10% more than our standalone rates. An H100 used from your AWS cluster starts at about $3.36 per GPU-hour.</p>
 
       <h3>What about AWS egress charges?</h3>
-      <p>AWS bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small compared with the GPU-hour savings.</p>
+      <p>AWS bills its normal data-transfer charges for tunnel traffic. For GPU workloads this is small relative to GPU compute time.</p>
 
       <h3>Can I buy Cloudexe through AWS Marketplace?</h3>
       <p>Yes. Cloudexe is listed on <a href="https://aws.amazon.com/marketplace/pp/prodview-wldtzk7rxqmge" target="_blank" rel="noopener">AWS Marketplace</a>, so you can buy it with your AWS account and pay through your AWS bill.</p>
