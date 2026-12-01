@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Add H100 and Blackwell GPUs to Azure Kubernetes Service and ARO, no migration | Cloudexe</title>
+<title>Add Hopper and Blackwell GPUs to Azure Kubernetes Service and ARO, no migration | Cloudexe</title>
 <meta name="description" content="Need more GPU capacity on Azure? Cloudexe adds H100 to B300 GPUs to your AKS or ARO pods. Your app, Blob Storage and Entra ID stay in Azure. No migration.">
 <link rel="canonical" href="https://cloudexe.tech/azure/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://cloudexe.tech/azure/">
-<meta property="og:title" content="Get H100 and Blackwell GPUs for your Azure workloads without leaving Azure">
+<meta property="og:title" content="Get Hopper and Blackwell GPUs for your Azure workloads without leaving Azure">
 <meta property="og:description" content="Need more GPU capacity on Azure? Cloudexe adds H100 to B300 GPUs to your AKS or ARO pods. Your app, Blob Storage and Entra ID stay in Azure. No migration.">
 <meta property="og:image" content="https://cloudexe.tech/images/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Get H100 and Blackwell GPUs for your Azure workloads without leaving Azure">
+<meta name="twitter:title" content="Get Hopper and Blackwell GPUs for your Azure workloads without leaving Azure">
 <meta name="twitter:description" content="Need more GPU capacity on Azure? Cloudexe adds H100 to B300 GPUs to your AKS or ARO pods. Your app, Blob Storage and Entra ID stay in Azure. No migration.">
 <meta name="twitter:image" content="https://cloudexe.tech/images/og-image.png">
 
@@ -39,7 +39,7 @@
   {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    "name": "Add H100 GPUs to an AKS or ARO workload with Cloudexe",
+    "name": "Add Hopper or Blackwell GPUs to an AKS or ARO workload with Cloudexe",
     "totalTime": "PT15M",
     "step": [
       {
@@ -230,7 +230,7 @@
   <p class="crumbs"><a href="../">Cloudexe</a> / Azure</p>
 
   <article>
-    <h1>Get H100 and Blackwell GPUs for your Azure workloads without leaving Azure</h1>
+    <h1>Get Hopper and Blackwell GPUs for your Azure workloads without leaving Azure</h1>
 
     <p class="lead">When you need more GPU capacity than your quota or region has available, Cloudexe attaches NVIDIA H100, H200, B200 or B300 GPUs to the pods you already run on Azure Kubernetes Service (AKS) or Azure Red Hat OpenShift (ARO). Your application, Blob Storage data, Entra ID and managed identities, and monitoring stay in your Azure subscription. Only the GPU work runs on Cloudexe, over an encrypted, outbound-only tunnel.</p>
 
@@ -240,7 +240,7 @@
 
     <section id="problem">
       <h2>Why GPU capacity takes planning</h2>
-      <p>GPU demand is high across the whole industry. When teams plan H100 or Blackwell capacity on Azure, three things shape the timeline:</p>
+      <p>GPU demand is high across the whole industry. When teams plan Hopper or Blackwell capacity on Azure, three things shape the timeline:</p>
       <ul>
         <li><strong>Quota.</strong> GPU quota is set per subscription, region and VM family, and many subscriptions start with little or none. Increases depend on the GPU size being available in that region.</li>
         <li><strong>Capacity.</strong> With demand this high, ND H100 v5 and newer ND-series VMs may not be available to allocate in busy regions, even with quota. <a href="https://learn.microsoft.com/en-us/azure/virtual-machines/capacity-reservation-overview" rel="nofollow noopener">Azure treats quota and capacity as separate checks</a>.</li>

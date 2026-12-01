@@ -32,7 +32,7 @@
 
 - [Home](https://cloudexe.tech/): what Cloudexe does and why
 - [Technology](https://cloudexe.tech/technology/): how GPU-Bridge connects your AWS, GCP or Azure workloads to Cloudexe GPUs
-- [Cloudexe on AWS](https://cloudexe.tech/aws/): add H100/Blackwell GPUs to EKS or ROSA when it needs more GPU quota or capacity than is available
+- [Cloudexe on AWS](https://cloudexe.tech/aws/): add Hopper/Blackwell GPUs to EKS or ROSA when it needs more GPU quota or capacity than is available
 - [Cloudexe on Google Cloud](https://cloudexe.tech/gcp/): add GPUs to GKE when it needs more GPU quota or capacity than is available
 - [Cloudexe on Azure](https://cloudexe.tech/azure/): add GPUs to AKS or ARO when it needs more GPU quota or capacity than is available
 - [FAQ](https://cloudexe.tech/faq/): security, data handling, compliance, performance, POC effort
