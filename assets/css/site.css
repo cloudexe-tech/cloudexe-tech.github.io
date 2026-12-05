@@ -486,6 +486,56 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--white); co
 @media (max-width: 900px) {
   .ta { grid-template-columns: 1fr; gap: 24px; }
 }
+
+/* ── Technology architecture diagram ── */
+.arch-wrap { max-width: 1100px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.arch-svg { display: block; width: 100%; height: auto; min-width: 680px; overflow: visible; }
+.arch-svg text { font-family: inherit; text-anchor: middle; dominant-baseline: central; font-size: 15px; font-weight: 600; fill: var(--ink); }
+.arch-svg .ta-zone { text-anchor: start; font-size: 12px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; fill: var(--dim); }
+.arch-svg .ta-zone-cx { fill: var(--orange); }
+.arch-svg .ta-cap { font-size: 13px; fill: var(--mid); }
+.arch-svg .ta-svc text { fill: var(--mid); }
+.arch-svg .ta-badge text { font-size: 12.5px; font-weight: 700; fill: var(--orange); }
+.arch-svg .arch-mid { text-anchor: middle; }
+.arch-mm rect { fill: var(--orange); }
+.arch-svg .arch-mm text { fill: #fff; font-weight: 700; font-size: 16px; }
+.arch-link { fill: none; stroke: #8A867F; stroke-width: 1.5; }
+.arch-launch rect { fill: var(--orange); }
+.arch-svg .arch-launch text { fill: #fff; font-weight: 700; }
+.arch-svg .arch-launch .arch-sub { font-weight: 500; font-size: 13px; fill: rgba(255,255,255,.85); }
+.arch-work rect { fill: var(--bg); stroke: #C9C5BE; stroke-width: 1.25; }
+.arch-svg .arch-work text { font-size: 16px; }
+.arch-svg .arch-work .arch-note { font-size: 12.5px; font-weight: 500; fill: var(--dim); }
+.arch-svg .arch-svc text { font-size: 13.5px; }
+.arch-cvm { fill: var(--white); stroke: var(--orange); stroke-width: 2; }
+.arch-gpu rect { fill: var(--orange-l); stroke: var(--orange); stroke-width: 1.5; }
+.arch-gpu rect:last-of-type { fill: var(--orange); }
+.arch-svg .arch-gpu text { fill: #fff; font-weight: 700; }
+.arch-badge { opacity: 1; }
+.arch-tube { fill: none; stroke: var(--orange); stroke-width: 12; }
+.arch-flow {
+  fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: 2 12; opacity: .85; animation: archFlow 1.2s linear infinite;
+}
+.arch-head { fill: var(--orange); }
+.arch-svg .arch-blabel { font-size: 13px; font-weight: 700; fill: var(--orange); }
+.arch-step circle { fill: var(--ink); stroke: var(--white); stroke-width: 2.5; }
+.arch-svg .arch-step text { fill: #fff; font-size: 12.5px; font-weight: 700; }
+@keyframes archFlow { to { stroke-dashoffset: -28; } }
+
+.arch-steps {
+  list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 28px; margin-top: 36px; max-width: 1100px;
+}
+.arch-steps li { display: flex; align-items: flex-start; gap: 12px; font-size: 16px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+.arch-steps span {
+  flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 700;
+  background: var(--ink); color: #fff;
+}
+@media (max-width: 900px) { .arch-steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .arch-steps { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .arch-flow { animation: none; } }
 @media (max-width: 600px) {
   /* the SVG shrinks ~2x on phones, so scale its text up to stay legible */
   .ta-svg text { font-size: 20px; }
